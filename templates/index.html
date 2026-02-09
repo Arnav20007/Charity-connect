@@ -1,0 +1,950 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    /* Landing Page Premium Styles */
+    .landing-page {
+        background: #ffffff;
+    }
+
+    /* Hero Section - Powerful & Emotional */
+    .hero-landing {
+        position: relative;
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    }
+
+    .hero-background {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+    }
+
+    .hero-background img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.35;
+    }
+
+    .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 41, 59, 0.75) 100%);
+        z-index: 2;
+    }
+
+    .hero-content-landing {
+        position: relative;
+        z-index: 3;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        color: white;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: center;
+    }
+
+    .hero-text-side {
+        max-width: 600px;
+    }
+
+    .hero-card-side {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .floating-impact-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 28px;
+        padding: 3rem;
+        position: relative;
+        transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.4);
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0px) rotateY(0deg);
+        }
+
+        50% {
+            transform: translateY(-20px) rotateY(5deg);
+        }
+    }
+
+    .floating-impact-card:hover {
+        transform: translateY(-15px) scale(1.03) rotateY(-5deg);
+        box-shadow: 0 40px 80px -20px rgba(16, 185, 129, 0.3);
+        border-color: rgba(16, 185, 129, 0.3);
+        animation-play-state: paused;
+    }
+
+    .card-glow {
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(59, 130, 246, 0.2));
+        border-radius: 28px;
+        opacity: 0;
+        transition: opacity 0.6s ease;
+        z-index: -1;
+        filter: blur(20px);
+    }
+
+    .floating-impact-card:hover .card-glow {
+        opacity: 1;
+    }
+
+    .card-header-impact {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .card-title-impact {
+        font-size: 1.3rem;
+        font-weight: 900;
+        color: white;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .card-subtitle-impact {
+        font-size: 0.9rem;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    .impact-metrics-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .metric-item {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1.5rem;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        transition: all 0.3s ease;
+    }
+
+    .metric-item:hover {
+        background: rgba(16, 185, 129, 0.1);
+        border-color: rgba(16, 185, 129, 0.3);
+        transform: translateY(-5px);
+    }
+
+    .metric-value {
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: #10b981;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+
+    .metric-label {
+        font-size: 0.8rem;
+        color: #cbd5e1;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .card-badge-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        padding: 0.6rem 1.25rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #10b981;
+        margin: 0 auto;
+        width: fit-content;
+    }
+
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+        }
+
+        50% {
+            box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+        }
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(16, 185, 129, 0.15);
+        border: 1.5px solid rgba(16, 185, 129, 0.3);
+        padding: 0.5rem 1.25rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #10b981;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(8px);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .hero-title-landing {
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 900;
+        line-height: 1.1;
+        margin-bottom: 1.5rem;
+        letter-spacing: -0.02em;
+        background: linear-gradient(to right, #ffffff, #e2e8f0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-subtitle-landing {
+        font-size: clamp(1rem, 1.5vw, 1.25rem);
+        line-height: 1.6;
+        color: #cbd5e1;
+        max-width: 550px;
+        margin-bottom: 2.5rem;
+        font-weight: 400;
+    }
+
+    .hero-cta-group {
+        display: flex;
+        gap: 1.25rem;
+        flex-wrap: wrap;
+        margin-bottom: 2.5rem;
+    }
+
+    .hero-btn {
+        padding: 1.1rem 2.5rem;
+        border-radius: 14px;
+        font-weight: 800;
+        font-size: 1rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero-btn-primary {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        border: none;
+    }
+
+    .hero-btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 25px 50px -10px rgba(16, 185, 129, 0.4);
+    }
+
+    .hero-btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(12px);
+    }
+
+    .hero-btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.5);
+        transform: translateY(-3px);
+    }
+
+    .hero-stats {
+        display: flex;
+        gap: 2.5rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-item {
+        text-align: left;
+    }
+
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 900;
+        color: #10b981;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.95rem;
+        color: #94a3b8;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* Impact Stories Section */
+    .impact-section {
+        padding: 8rem 2rem;
+        background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+
+    .section-header-landing {
+        text-align: center;
+        max-width: 800px;
+        margin: 0 auto 5rem;
+    }
+
+    .section-badge {
+        display: inline-block;
+        background: rgba(15, 76, 129, 0.1);
+        border: 1.5px solid rgba(15, 76, 129, 0.2);
+        padding: 0.5rem 1.25rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #0f4c81;
+        margin-bottom: 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .section-title {
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        font-weight: 900;
+        color: #0f172a;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+        letter-spacing: -0.02em;
+    }
+
+    .section-description {
+        font-size: 1.25rem;
+        color: #64748b;
+        line-height: 1.7;
+        font-weight: 400;
+    }
+
+    .impact-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2.5rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .impact-card {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid #e2e8f0;
+    }
+
+    .impact-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.15);
+    }
+
+    .impact-image {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        position: relative;
+    }
+
+    .impact-content {
+        padding: 2.5rem;
+    }
+
+    .impact-category {
+        display: inline-block;
+        background: rgba(16, 185, 129, 0.1);
+        color: #059669;
+        padding: 0.4rem 1rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 800;
+        margin-bottom: 1.25rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .impact-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 1rem;
+        line-height: 1.3;
+    }
+
+    .impact-description {
+        color: #64748b;
+        line-height: 1.7;
+        margin-bottom: 1.5rem;
+        font-size: 1rem;
+    }
+
+    .impact-metric {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #10b981;
+        font-weight: 700;
+        font-size: 0.95rem;
+    }
+
+    /* Trust Section */
+    .trust-section {
+        padding: 6rem 2rem;
+        background: #0f172a;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .trust-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 80%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 60%);
+    }
+
+    .trust-content {
+        position: relative;
+        z-index: 2;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .trust-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 3rem;
+        margin-top: 4rem;
+    }
+
+    .trust-stat {
+        text-align: center;
+    }
+
+    .trust-number {
+        font-size: 3.5rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+        margin-bottom: 1rem;
+    }
+
+    .trust-label {
+        color: #94a3b8;
+        font-size: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* How It Works */
+    .how-section {
+        padding: 8rem 2rem;
+        background: white;
+    }
+
+    .steps-grid-landing {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 3rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .step-card-landing {
+        text-align: center;
+        position: relative;
+        padding: 2.5rem 2rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        border-radius: 24px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .step-card-landing:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px -10px rgba(0, 0, 0, 0.1);
+        border-color: #10b981;
+    }
+
+    .step-number-landing {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        font-weight: 900;
+        font-size: 2rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        box-shadow: 0 15px 30px -5px rgba(16, 185, 129, 0.3);
+    }
+
+    .step-title-landing {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 1rem;
+    }
+
+    .step-description-landing {
+        color: #64748b;
+        line-height: 1.7;
+        font-size: 1rem;
+    }
+
+    /* CTA Section */
+    .cta-section {
+        padding: 8rem 2rem;
+        background: linear-gradient(135deg, #0f4c81 0%, #0d9488 100%);
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        opacity: 0.4;
+    }
+
+    .cta-content {
+        position: relative;
+        z-index: 2;
+        max-width: 900px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .cta-title {
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 900;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+        letter-spacing: -0.02em;
+    }
+
+    .cta-subtitle {
+        font-size: 1.4rem;
+        color: #d1fae5;
+        margin-bottom: 3rem;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    .cta-buttons {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .cta-btn {
+        padding: 1.25rem 3rem;
+        border-radius: 14px;
+        font-weight: 800;
+        font-size: 1.1rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 15px 40px -10px rgba(0, 0, 0, 0.3);
+    }
+
+    .cta-btn-white {
+        background: white;
+        color: #0d9488;
+    }
+
+    .cta-btn-white:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 50px -10px rgba(255, 255, 255, 0.4);
+    }
+
+    .cta-btn-outline {
+        background: transparent;
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(8px);
+    }
+
+    .cta-btn-outline:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: white;
+        transform: translateY(-3px);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+
+        .trust-grid,
+        .steps-grid-landing {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .hero-content-landing {
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+
+        .hero-text-side {
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .hero-stats {
+            justify-content: center;
+        }
+
+        .floating-impact-card {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .hero-landing {
+            min-height: auto;
+            padding: 5rem 0;
+        }
+
+        .hero-content-landing {
+            gap: 2.5rem;
+        }
+
+        .hero-title-landing {
+            font-size: 2.5rem;
+        }
+
+        .hero-stats,
+        .hero-cta-group,
+        .cta-buttons {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .trust-grid,
+        .steps-grid-landing {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .impact-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hero-btn,
+        .cta-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .floating-impact-card {
+            padding: 2rem;
+        }
+
+        .impact-metrics-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .card-title-impact {
+            font-size: 1.1rem;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+
+<div class="landing-page">
+    <!-- Hero Section -->
+    <section class="hero-landing">
+        <div class="hero-background">
+            <img src="{{ url_for('static', filename='images/hero_impact_scene.png') }}" alt="Community Impact">
+        </div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content-landing">
+            <!-- Left Side: Text Content -->
+            <div class="hero-text-side">
+                <div class="hero-badge">
+                    <span>✓</span> India's Most Trusted CSR Platform
+                </div>
+                <h1 class="hero-title-landing">
+                    Transform Lives.<br>Build Legacy.<br>Create Lasting Impact.
+                </h1>
+                <p class="hero-subtitle-landing">
+                    Connect corporations with verified NGOs to drive measurable social change. Every rupee reaches those
+                    who need it most, creating dignified opportunities for India's underserved communities.
+                </p>
+                <div class="hero-cta-group">
+                    <a href="{{ url_for('signup') }}" class="hero-btn hero-btn-primary">
+                        Start Your Impact Journey
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <a href="{{ url_for('ngo_list') }}" class="hero-btn hero-btn-secondary">
+                        Explore NGOs
+                        <i class="fas fa-search"></i>
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Right Side: Floating Impact Card -->
+            <div class="hero-card-side">
+                <div class="floating-impact-card">
+                    <div class="card-glow"></div>
+                    <div class="card-header-impact">
+                        <h3 class="card-title-impact">Live Impact Dashboard</h3>
+                        <p class="card-subtitle-impact">Real-time transformation metrics</p>
+                    </div>
+                    <div class="impact-metrics-grid">
+                        <div class="metric-item">
+                            <div class="metric-value">12.5K</div>
+                            <div class="metric-label">Children Educated</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">85K</div>
+                            <div class="metric-label">Health Checkups</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">5.2K</div>
+                            <div class="metric-label">Families Empowered</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">100%</div>
+                            <div class="metric-label">Verified Impact</div>
+                        </div>
+                    </div>
+                    <div class="card-badge-live">
+                        <div class="pulse-dot"></div>
+                        <span>Updated in Real-time</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Impact Stories Section -->
+    <section class="impact-section">
+        <div class="section-header-landing">
+            <span class="section-badge">Real Stories, Real Change</span>
+            <h2 class="section-title">Where Hope Meets Action</h2>
+            <p class="section-description">
+                Every contribution creates a ripple of transformation. See how dignified interventions are changing
+                lives across India's most vulnerable communities.
+            </p>
+        </div>
+        <div class="impact-grid">
+            <div class="impact-card">
+                <img src="{{ url_for('static', filename='images/education_transformation.png') }}"
+                    alt="Education Impact" class="impact-image">
+                <div class="impact-content">
+                    <span class="impact-category">Education</span>
+                    <h3 class="impact-title">Lighting the Path to Knowledge</h3>
+                    <p class="impact-description">
+                        In rural classrooms where sunlight becomes the only luxury, determined children are breaking
+                        cycles of poverty through education. Your support provides textbooks, teachers, and hope.
+                    </p>
+                    <div class="impact-metric">
+                        <i class="fas fa-chart-line"></i>
+                        <span>12,500 children now in quality education programs</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="impact-card">
+                <img src="{{ url_for('static', filename='images/hero_impact_scene.png') }}" alt="Healthcare Impact"
+                    class="impact-image">
+                <div class="impact-content">
+                    <span class="impact-category">Healthcare</span>
+                    <h3 class="impact-title">Dignity in Every Healing Touch</h3>
+                    <p class="impact-description">
+                        Elderly women who've spent lifetimes caring for others now receive the medical attention they
+                        deserve. Community health centers bring professional care to those who need it most.
+                    </p>
+                    <div class="impact-metric">
+                        <i class="fas fa-heartbeat"></i>
+                        <span>85,000+ free health checkups conducted</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="impact-card">
+                <img src="https://images.unsplash.com/photo-1509099836639-18ba1795216d?w=800&h=600&fit=crop"
+                    alt="Community Development" class="impact-image">
+                <div class="impact-content">
+                    <span class="impact-category">Livelihood</span>
+                    <h3 class="impact-title">Building Self-Reliant Communities</h3>
+                    <p class="impact-description">
+                        Skills training programs are transforming slum communities into centers of entrepreneurship.
+                        Women-led initiatives are creating sustainable income and breaking poverty cycles.
+                    </p>
+                    <div class="impact-metric">
+                        <i class="fas fa-users"></i>
+                        <span>5,200 families achieved financial independence</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust & Transparency Section -->
+    <section class="trust-section">
+        <div class="trust-content">
+            <div class="section-header-landing">
+                <span class="section-badge"
+                    style="color: #10b981; background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3);">Verified
+                    & Transparent</span>
+                <h2 class="section-title" style="color: white;">Built on Trust, Powered by Technology</h2>
+                <p class="section-description" style="color: #cbd5e1;">
+                    Every NGO verified. Every rupee tracked. Every impact measured. Complete transparency from
+                    commitment to transformation.
+                </p>
+            </div>
+            <div class="trust-grid">
+                <div class="trust-stat">
+                    <div class="trust-number">100%</div>
+                    <div class="trust-label">Verified NGOs</div>
+                </div>
+                <div class="trust-stat">
+                    <div class="trust-number">100%</div>
+                    <div class="trust-label">80G Compliant</div>
+                </div>
+                <div class="trust-stat">
+                    <div class="trust-number">Real-time</div>
+                    <div class="trust-label">Impact Tracking</div>
+                </div>
+                <div class="trust-stat">
+                    <div class="trust-number">24/7</div>
+                    <div class="trust-label">Report Access</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-section">
+        <div class="section-header-landing">
+            <span class="section-badge">Simple. Transparent. Impactful.</span>
+            <h2 class="section-title">Your Impact Journey in 4 Steps</h2>
+            <p class="section-description">
+                From discovery to transformation, we've streamlined CSR compliance and impact creation into a seamless
+                experience.
+            </p>
+        </div>
+        <div class="steps-grid-landing">
+            <div class="step-card-landing">
+                <div class="step-number-landing">1</div>
+                <h3 class="step-title-landing">Discover Verified NGOs</h3>
+                <p class="step-description-landing">
+                    Browse our curated network of 850+ verified NGOs across education, healthcare, environment, and
+                    livelihood sectors. Each partner rigorously vetted for compliance and impact.
+                </p>
+            </div>
+            <div class="step-card-landing">
+                <div class="step-number-landing">2</div>
+                <h3 class="step-title-landing">Choose Your Cause</h3>
+                <p class="step-description-landing">
+                    Select projects aligned with your CSR objectives and Schedule VII requirements. View detailed impact
+                    metrics, beneficiary data, and implementation timelines.
+                </p>
+            </div>
+            <div class="step-card-landing">
+                <div class="step-number-landing">3</div>
+                <h3 class="step-title-landing">Deploy Funds Securely</h3>
+                <p class="step-description-landing">
+                    Transfer funds through our secure platform with complete documentation. Generate instant 80G
+                    certificates and CSR-1 compliance reports for your records.
+                </p>
+            </div>
+            <div class="step-card-landing">
+                <div class="step-number-landing">4</div>
+                <h3 class="step-title-landing">Track Real Impact</h3>
+                <p class="step-description-landing">
+                    Monitor your contribution's journey with real-time updates, field reports, and verified impact data.
+                    Share your social impact story with stakeholders.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA Section -->
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2 class="cta-title">Ready to Create Lasting Change?</h2>
+            <p class="cta-subtitle">
+                Join India's leading corporations and changemakers in building a more equitable future. Your CSR journey
+                begins here.
+            </p>
+            <div class="cta-buttons">
+                <a href="{{ url_for('signup') }}" class="cta-btn cta-btn-white">
+                    Get Started Now
+                </a>
+                <a href="{{ url_for('project_list') }}" class="cta-btn cta-btn-outline">
+                    View Active Projects
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

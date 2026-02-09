@@ -1,0 +1,266 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="individual-page">
+    <div class="container" style="max-width: 600px;">
+        {% if success %}
+        <!-- Success State -->
+        <div class="success-card">
+            <div class="success-icon">🎉</div>
+            <h1>Thank You!</h1>
+            <p class="success-message">Your donation request has been received successfully.</p>
+
+            <div class="success-details">
+                <div class="success-step">
+                    <span class="step-icon">📞</span>
+                    <span class="step-text">A volunteer will contact you shortly</span>
+                </div>
+                <div class="success-step">
+                    <span class="step-icon">📦</span>
+                    <span class="step-text">We'll arrange pickup at your convenience</span>
+                </div>
+                <div class="success-step">
+                    <span class="step-icon">💝</span>
+                    <span class="step-text">Your donation will reach those in need</span>
+                </div>
+            </div>
+
+            <a href="{{ url_for('individual_dashboard') }}" class="btn btn-primary btn-lg">
+                ← Go to Dashboard
+            </a>
+        </div>
+
+        {% else %}
+        <!-- Donation Form -->
+        <div class="page-header-simple">
+            <span class="page-icon">💝</span>
+            <h1>Individual Contribution</h1>
+            <p>Donate clothes, books, or food to help those in need</p>
+        </div>
+
+        <div class="card form-card">
+            <div class="donation-types">
+                <div class="donation-type">
+                    <span class="type-icon">👕</span>
+                    <span class="type-label">Clothes</span>
+                </div>
+                <div class="donation-type">
+                    <span class="type-icon">📚</span>
+                    <span class="type-label">Books</span>
+                </div>
+                <div class="donation-type">
+                    <span class="type-icon">🍱</span>
+                    <span class="type-label">Food</span>
+                </div>
+            </div>
+
+            <form method="POST">
+                <div class="form-group">
+                    <label>Your Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>City / Area</label>
+                    <input type="text" name="city" class="form-control" placeholder="e.g., Andheri, Mumbai" required>
+                </div>
+
+                <div class="form-group">
+                    <label>What are you donating?</label>
+                    <select name="type" class="form-control">
+                        <option value="Clothes">👕 Clothes</option>
+                        <option value="Books/Stationery">📚 Books/Stationery</option>
+                        <option value="Food (Packed)">🍱 Food (Packed)</option>
+                        <option value="Others">📦 Others</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                    📬 Submit Pickup Request
+                </button>
+            </form>
+        </div>
+
+        <div class="info-card">
+            <h4>ℹ️ How it works</h4>
+            <ol>
+                <li>Fill in your details and donation type</li>
+                <li>Our volunteer will contact you within 24 hours</li>
+                <li>Schedule a pickup at your convenience</li>
+                <li>Your items reach verified NGO partners</li>
+            </ol>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .individual-page {
+        padding: 3rem 0 4rem;
+        min-height: calc(100vh - 200px);
+        background: linear-gradient(180deg, var(--primary-50) 0%, var(--gray-50) 100%);
+    }
+
+    .page-header-simple {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .page-icon {
+        font-size: 3.5rem;
+        display: block;
+        margin-bottom: 1rem;
+    }
+
+    .page-header-simple h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--gray-900);
+        margin: 0 0 0.5rem 0;
+    }
+
+    .page-header-simple p {
+        color: var(--gray-500);
+        margin: 0;
+    }
+
+    .form-card {
+        padding: 2rem;
+    }
+
+    /* Donation Types */
+    .donation-types {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--gray-100);
+    }
+
+    .donation-type {
+        text-align: center;
+    }
+
+    .type-icon {
+        display: block;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        background: var(--primary-50);
+        width: 60px;
+        height: 60px;
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+    }
+
+    .type-label {
+        font-size: 0.875rem;
+        color: var(--gray-600);
+        font-weight: 500;
+    }
+
+    /* Success State */
+    .success-card {
+        background: white;
+        border-radius: var(--radius-xl);
+        padding: 3rem 2rem;
+        text-align: center;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .success-icon {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        animation: bounce-in 0.6s ease;
+    }
+
+    @keyframes bounce-in {
+        0% {
+            transform: scale(0);
+        }
+
+        50% {
+            transform: scale(1.2);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .success-card h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--primary-600);
+        margin: 0 0 0.5rem 0;
+    }
+
+    .success-message {
+        color: var(--gray-500);
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+
+    .success-details {
+        background: var(--gray-50);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .success-step {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--gray-100);
+    }
+
+    .success-step:last-child {
+        border-bottom: none;
+    }
+
+    .step-icon {
+        font-size: 1.5rem;
+    }
+
+    .step-text {
+        color: var(--gray-700);
+        font-weight: 500;
+    }
+
+    /* Info Card */
+    .info-card {
+        background: white;
+        border-radius: var(--radius-xl);
+        padding: 1.5rem 2rem;
+        margin-top: 1.5rem;
+        border-left: 4px solid var(--primary-500);
+    }
+
+    .info-card h4 {
+        margin: 0 0 1rem 0;
+        color: var(--gray-800);
+        font-size: 1rem;
+    }
+
+    .info-card ol {
+        margin: 0;
+        padding-left: 1.25rem;
+    }
+
+    .info-card li {
+        color: var(--gray-600);
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        line-height: 1.5;
+    }
+
+    .info-card li:last-child {
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}

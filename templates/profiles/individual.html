@@ -1,0 +1,487 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+    :root {
+        --ind-bg: #f3f4f6;
+        --ind-sidebar: #ffffff;
+        --ind-active: #e0e7ff;
+        --ind-text: #1f2937;
+        --ind-primary: #4f46e5;
+        --ind-primary-dark: #4338ca;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+
+    body {
+        background-color: var(--ind-bg);
+    }
+
+    .settings-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+        min-height: 80vh;
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 2.5rem;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Sidebar */
+    .settings-sidebar {
+        background: var(--ind-sidebar);
+        border-radius: 20px;
+        padding: 2rem;
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+        box-shadow: var(--shadow-md);
+        border: 1px solid rgba(229, 231, 235, 0.8);
+    }
+
+    .sidebar-user {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding-bottom: 2rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .sidebar-avatar {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--ind-primary), var(--ind-primary-dark));
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 8px 16px -4px rgba(79, 70, 229, 0.4);
+        border: 4px solid white;
+    }
+
+    .sidebar-info h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin: 0 0 0.25rem 0;
+        color: var(--ind-text);
+    }
+
+    .sidebar-info p {
+        font-size: 0.85rem;
+        color: #6b7280;
+        margin: 0;
+        background: #f3f4f6;
+        padding: 0.25rem 0.75rem;
+        border-radius: 99px;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        color: #4b5563;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+    }
+
+    .nav-item:hover {
+        background: #f9fafb;
+        color: var(--ind-primary);
+        transform: translateX(4px);
+    }
+
+    .nav-item.active {
+        background: var(--ind-active);
+        color: var(--ind-primary-dark);
+        border-color: #c7d2fe;
+    }
+
+    .nav-item.danger {
+        color: #ef4444;
+        margin-top: 1rem;
+        border-top: 1px solid #f3f4f6;
+        padding-top: 1.5rem;
+        border-radius: 0;
+    }
+
+    .nav-item.danger:hover {
+        background: #fef2f2;
+        transform: none;
+    }
+
+    /* Main Content */
+    .settings-content {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .settings-header-minimal {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .settings-header-minimal h2 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        margin: 0 0 0.5rem 0;
+        color: var(--ind-text);
+    }
+
+    .settings-header-minimal span {
+        font-size: 0.95rem;
+        color: #6b7280;
+    }
+
+    /* Form Cards */
+    .form-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid #e5e7eb;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .form-card:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--ind-text);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .section-title i {
+        color: var(--ind-primary);
+        background: var(--ind-active);
+        padding: 0.5rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 0;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        color: #1f2937;
+        transition: all 0.2s;
+        background: #f9fafb;
+        caret-color: #000000;
+        /* Added for visibility */
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--ind-primary);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        caret-color: #000000;
+    }
+
+    /* Action Bar */
+    .action-bar-floating {
+        background: white;
+        padding: 1rem 2rem;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 1rem;
+        position: sticky;
+        bottom: 2rem;
+        border: 1px solid #e5e7eb;
+        z-index: 10;
+        /* Animation & Visibility */
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(20px);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        pointer-events: none;
+    }
+
+    .action-bar-floating.is-visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: all;
+    }
+
+    .btn-save {
+        background: var(--ind-primary);
+        color: white;
+        padding: 0.75rem 2rem;
+        border-radius: 10px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background 0.2s;
+        box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+    }
+
+    .btn-save:hover {
+        background: var(--ind-primary-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-cancel {
+        color: #6b7280;
+        background: transparent;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        transition: background 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-cancel:hover {
+        background: #f3f4f6;
+        color: #374151;
+    }
+
+    @media (max-width: 768px) {
+        .settings-container {
+            grid-template-columns: 1fr;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .sidebar-nav {
+            flex-direction: row;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .nav-item.danger {
+            margin-top: 0;
+            border-top: none;
+            padding-top: 0.85rem;
+        }
+    }
+</style>
+
+<div class="settings-container">
+    <!-- Sidebar -->
+    <aside class="settings-sidebar">
+        <div class="sidebar-user">
+            <div class="sidebar-avatar">
+                {{ current_user.name[:1] }}
+            </div>
+            <div class="sidebar-info">
+                <h3>{{ current_user.name }}</h3>
+                <p>Individual Account</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active">
+                <i class="fas fa-user-cog"></i> Profile Settings
+            </a>
+            <a href="{{ url_for('project_list') }}" class="nav-item">
+                <i class="fas fa-search"></i> Browse Charity
+            </a>
+            <a href="#" class="nav-item" style="opacity: 0.5; cursor: not-allowed;" title="Coming Soon">
+                <i class="fas fa-lock"></i> Security & Login
+            </a>
+            <a href="#" class="nav-item" style="opacity: 0.5; cursor: not-allowed;" title="Coming Soon">
+                <i class="fas fa-bell"></i> Notifications
+            </a>
+            <a href="#" class="nav-item" style="opacity: 0.5; cursor: not-allowed;" title="Coming Soon">
+                <i class="fas fa-credit-card"></i> Billing History
+            </a>
+
+            <a href="{{ url_for('logout') }}" class="nav-item danger">
+                <i class="fas fa-sign-out-alt"></i> Sign Out
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="settings-content">
+        <div class="settings-header-minimal">
+            <div>
+                <h2>Profile Settings</h2>
+                <span>Manage your public profile and impact preferences</span>
+            </div>
+        </div>
+
+        <form action="{{ url_for('individual_profile') }}" method="POST">
+
+            <!-- Personal Info -->
+            <div class="form-card">
+                <div class="section-title">
+                    <i class="fas fa-id-card"></i> Personal Information
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="name" value="{{ current_user.name }}" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" value="{{ current_user.email }}" class="form-input" disabled
+                            style="background: #f3f4f6; cursor: not-allowed; border-color: #e5e7eb;">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" name="phone" value="{{ profile.phone or '' }}" placeholder="+91..."
+                            class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">City / Location</label>
+                        <input type="text" name="city" value="{{ profile.city or '' }}" placeholder="Current City"
+                            class="form-input">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preferences -->
+            <div class="form-card">
+                <div class="section-title">
+                    <i class="fas fa-heart" style="color: #ec4899; background: #fdf2f8;"></i> Impact Preferences
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div class="form-group">
+                        <label class="form-label">Address for Pickup (Optional)</label>
+                        <textarea name="address" class="form-input" rows="3"
+                            placeholder="Enter address if you participate into material donation pickups...">{{ profile.address or '' }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Causes You Support</label>
+                        <input type="text" name="preferences" value="{{ profile.donation_preferences or '' }}"
+                            class="form-input" placeholder="e.g. Education, Environment">
+                        <div style="display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap;">
+                            {% for tag in ['Education', 'Healthcare', 'Environment', 'Animals'] %}
+                            <span
+                                style="background: #eef2ff; color: #4338ca; padding: 0.35rem 0.85rem; border-radius: 99px; font-size: 0.75rem; font-weight: 600; border: 1px solid #c7d2fe;">{{
+                                tag }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="action-bar-floating" id="saveActionBar">
+                <div
+                    style="margin-right: auto; display: flex; align-items: center; gap: 0.5rem; color: #6b7280; font-size: 0.9rem;">
+                    <i class="fas fa-info-circle" style="color: var(--ind-primary);"></i>
+                    <span>Unsaved changes</span>
+                </div>
+                <button type="button" class="btn-cancel" onclick="window.location.reload()">Discard</button>
+                <button type="submit" class="btn-save">
+                    <i class="fas fa-save"></i>
+                    <span>Save Changes</span>
+                </button>
+            </div>
+
+        </form>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector('form');
+        const actionBar = document.getElementById('saveActionBar');
+        const initialData = new FormData(form);
+        const initialValues = {};
+
+        for (let [key, value] of initialData.entries()) {
+            initialValues[key] = value;
+        }
+
+        form.querySelectorAll('textarea').forEach(textarea => {
+            initialValues[textarea.name] = textarea.value;
+        });
+
+        function checkChanges() {
+            const currentData = new FormData(form);
+            let hasChanges = false;
+
+            for (let [key, value] of currentData.entries()) {
+                if (initialValues[key] !== value) {
+                    hasChanges = true;
+                    break;
+                }
+            }
+
+            if (!hasChanges) {
+                form.querySelectorAll('textarea').forEach(textarea => {
+                    if (initialValues[textarea.name] !== textarea.value) {
+                        hasChanges = true;
+                    }
+                });
+            }
+
+            if (hasChanges) {
+                actionBar.classList.add('is-visible');
+            } else {
+                actionBar.classList.remove('is-visible');
+            }
+        }
+
+        form.addEventListener('input', checkChanges);
+        form.addEventListener('change', checkChanges);
+    });
+</script>
+
+{% endblock %}

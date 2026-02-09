@@ -1,0 +1,248 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    /* Company Dashboard Styles */
+    .dashboard-page {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding-bottom: 5rem;
+    }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+        background: white;
+        padding: 1.25rem 1.75rem;
+        border-radius: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 2.2fr 1fr;
+        gap: 2rem;
+    }
+
+    /* Tablet Responsiveness */
+    @media (max-width: 1024px) {
+        .kpi-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 640px) {
+        .kpi-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-page">
+    <!-- Compact Executive Header (Horizontal) -->
+    <div
+        style="background: linear-gradient(135deg, #0f172a, #1e293b); padding: 1.5rem 0; color: white; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div class="container">
+            <div
+                style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 1.25rem;">
+                    <div
+                        style="width: 60px; height: 60px; background: rgba(255,255,255,0.1); backdrop-filter: blur(8px); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; border: 1.5px solid rgba(255,255,255,0.2);">
+                        🏢
+                    </div>
+                    <div>
+                        <h1
+                            style="font-weight: 850; font-size: 1.8rem; margin: 0; line-height: 1.1; letter-spacing: -0.5px;">
+                            {{ current_user.name }}</h1>
+                        <div
+                            style="color: #94a3b8; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-top: 0.2rem;">
+                            CSR Intelligence Hub</div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <a href="{{ url_for('project_list') }}" class="btn btn-primary"
+                        style="background: #3b82f6; color: white; font-weight: 800; padding: 0.6rem 1.5rem; border-radius: 10px; font-size: 0.85rem; border: none; box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);">🔍
+                        Fund Projects</a>
+                    <a href="{{ url_for('sample_report') }}" target="_blank" class="btn"
+                        style="border: 1.5px solid rgba(255,255,255,0.2); color: white; font-weight: 700; padding: 0.6rem 1.25rem; border-radius: 10px; font-size: 0.85rem; text-decoration: none; background: rgba(255,255,255,0.05);">Sample
+                        Report</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="margin-top: 2.5rem;">
+        <!-- CSR Tracking Grid -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div
+                    style="background: #f0fdf4; color: #166534; width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 950; font-size: 0.85rem;">
+                    OBL</div>
+                <div>
+                    <div
+                        style="font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">
+                        FY25 Obligation</div>
+                    <div style="font-size: 1.5rem; font-weight: 950; color: #1e293b;">₹{{ "{:,}".format(obligation) }}
+                    </div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div
+                    style="background: #eff6ff; color: #1e40af; width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 950; font-size: 0.85rem;">
+                    SPNT</div>
+                <div>
+                    <div
+                        style="font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Allocated Funds</div>
+                    <div style="font-size: 1.5rem; font-weight: 950; color: #3b82f6;">₹{{ "{:,}".format(total) }}</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div
+                    style="background: #fff7ed; color: #9a3412; width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 950; font-size: 0.85rem;">
+                    BAL</div>
+                <div>
+                    <div
+                        style="font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Remaining Budget</div>
+                    <div style="font-size: 1.5rem; font-weight: 950; color: #ea580c;">₹{{ "{:,}".format(remaining) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Active Programs -->
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2
+                        style="font-weight: 900; color: #0f172a; font-size: 1.4rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <span>📊</span> Active CSR Programs
+                    </h2>
+                    <span
+                        style="background: #ecfdf5; color: #059669; padding: 0.4rem 1rem; border-radius: 99px; font-weight: 800; font-size: 0.75rem; letter-spacing: 0.5px;">{{
+                        donations|length }} FUNDED</span>
+                </div>
+
+                {% if donations %}
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for donation in donations %}
+                    <div style="background: white; border-radius: 20px; padding: 1.5rem 2rem; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); display: flex; align-items: center; transition: all 0.3s ease;"
+                        onmouseover="this.style.borderColor='#3b82f6'; this.style.transform='translateX(6px)'; this.style.boxShadow='0 10px 15px -3px rgba(0,0,0,0.05)'"
+                        onmouseout="this.style.borderColor='#e2e8f0'; this.style.transform='none'; this.style.boxShadow='0 4px 6px -1px rgba(0,0,0,0.02)'">
+                        <div
+                            style="width: 48px; height: 48px; background: #f8fafc; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #3b82f6; border: 1.5px solid #f1f5f9; font-size: 1.1rem;">
+                            {{ donation.project.title[:2].upper() }}
+                        </div>
+                        <div style="flex: 1; margin-left: 1.5rem;">
+                            <h4 style="font-weight: 850; color: #1e293b; margin: 0 0 0.25rem 0; font-size: 1.05rem;">{{
+                                donation.project.title }}</h4>
+                            <div style="font-size: 0.8rem; color: #64748b; font-weight: 600;">{{
+                                donation.project.category }} • {{ donation.project.location }}</div>
+                        </div>
+                        <div style="text-align: right; margin-right: 2.5rem;">
+                            <div
+                                style="font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.1rem; letter-spacing: 0.5px;">
+                                Amount</div>
+                            <div style="font-weight: 950; color: #1e293b; font-size: 1.1rem;">₹{{
+                                "{:,}".format(donation.amount) }}</div>
+                        </div>
+                        <a href="{{ url_for('download_csr_report_file', donation_id=donation.id) }}" class="btn"
+                            style="background: #f1f5f9; color: #475569; padding: 0.6rem 1.25rem; border-radius: 10px; font-weight: 800; font-size: 0.8rem; text-decoration: none; transition: 0.2s;"
+                            onmouseover="this.style.background='#1e293b'; this.style.color='white'">Audit Report</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div
+                    style="background: white; border-radius: 28px; padding: 5rem; text-align: center; border: 2px dashed #e2e8f0; color: #94a3b8; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                    <div style="font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.5;">🏢</div>
+                    <h3 style="font-weight: 850; color: #1e293b; font-size: 1.5rem; margin-bottom: 1rem;">Start Your CSR
+                        Journey</h3>
+                    <p
+                        style="font-weight: 500; font-size: 1rem; margin-bottom: 2.5rem; max-width: 400px; margin-left: auto; margin-right: auto; line-height: 1.5;">
+                        Identify and fund high-impact projects that align with your corporate mission.</p>
+                    <a href="{{ url_for('project_list') }}" class="btn btn-primary"
+                        style="padding: 0.85rem 2.5rem; border-radius: 12px; font-weight: 850; font-size: 0.95rem;">Find
+                        High-Impact Projects</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div
+                    style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border-radius: 26px; padding: 2rem; color: white; box-shadow: 0 15px 30px -10px rgba(30, 58, 138, 0.4);">
+                    <h3
+                        style="font-weight: 900; margin-bottom: 1.5rem; font-size: 1.15rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <span>📑</span> Compliance Lab
+                    </h3>
+                    <div
+                        style="background: rgba(255,255,255,0.1); backdrop-filter: blur(8px); border-radius: 14px; padding: 1.25rem; margin-bottom: 1.5rem; border: 1px solid rgba(255,255,255,0.15);">
+                        <div
+                            style="display: flex; align-items: center; gap: 0.6rem; color: #93c5fd; font-weight: 900; font-size: 0.75rem; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                            <span
+                                style="height: 10px; width: 10px; background: #4ade80; border-radius: 50%; box-shadow: 0 0 8px #4ade80;"></span>
+                            System Health: Optimised
+                        </div>
+                        <p style="margin: 0; font-size: 0.9rem; font-weight: 600; line-height: 1.5; color: white;">Your
+                            FY24 Q3 Schedule VII Impact Report is ready for review.</p>
+                    </div>
+                    <a href="{{ url_for('sample_report') }}" target="_blank"
+                        style="display: block; width: 100%; text-align: center; padding: 0.85rem; background: white; color: #1e3a8a; border-radius: 12px; font-weight: 950; text-decoration: none; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; transition: 0.2s;"
+                        onmouseover="this.style.background='#f1f5f9'; this.style.transform='translateY(-2px)'"
+                        onmouseout="this.style.background='white'; this.style.transform='none'">View Full Audit</a>
+                </div>
+
+                <div
+                    style="background: white; border-radius: 26px; padding: 2rem; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);">
+                    <h3 style="font-weight: 900; color: #1e293b; font-size: 1.15rem; margin-bottom: 1.5rem;">📂
+                        Governance Docs</h3>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <a href="#"
+                            style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 1rem; border-bottom: 1.5px solid #f8fafc; text-decoration: none;">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <span style="font-size: 1.5rem;">📄</span>
+                                <div>
+                                    <div style="font-weight: 850; font-size: 0.9rem; color: #1e293b;">CSR Policy v2.4
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 600;">Updated Jan 10
+                                    </div>
+                                </div>
+                            </div>
+                            <span style="font-size: 1.2rem; color: #cbd5e1;">↓</span>
+                        </a>
+                        <a href="#"
+                            style="display: flex; align-items: center; justify-content: space-between; text-decoration: none;">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <span style="font-size: 1.5rem;">📊</span>
+                                <div>
+                                    <div style="font-weight: 850; font-size: 0.9rem; color: #1e293b;">Impact Assessment
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 600;">Year-End Audit
+                                    </div>
+                                </div>
+                            </div>
+                            <span style="font-size: 1.2rem; color: #cbd5e1;">↓</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

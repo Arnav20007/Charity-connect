@@ -1,0 +1,382 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    /* Individual Dashboard Styles */
+    .dashboard-page {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding-bottom: 4rem;
+    }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .kpi-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.75rem;
+        transition: transform 0.2s;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .kpi-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 2.5fr 1fr;
+        gap: 2rem;
+    }
+
+    .section-title {
+        font-weight: 850;
+        color: #1e293b;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Certificate Vault Styles */
+    .certificate-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .cert-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 0;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .cert-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        border-color: #fbbf24;
+    }
+
+    .cert-header {
+        background: #f8fafc;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px dashed #cbd5e1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .cert-body {
+        padding: 1.5rem;
+        position: relative;
+    }
+
+    .cert-seal {
+        position: absolute;
+        right: 1rem;
+        bottom: 1rem;
+        opacity: 0.1;
+        font-size: 5rem;
+        transform: rotate(-15deg);
+        pointer-events: none;
+    }
+
+    .cert-badge {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        font-size: 0.65rem;
+        font-weight: 800;
+        padding: 0.25rem 0.75rem;
+        border-radius: 99px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+    }
+
+    /* Tablet Responsiveness */
+    @media (max-width: 1024px) {
+        .kpi-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .certificate-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 640px) {
+
+        .kpi-grid,
+        .certificate-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-page">
+    <!-- Compact Executive Header -->
+    <div
+        style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); padding: 2.5rem 0; color: white; position: relative; overflow: hidden;">
+        <div
+            style="position: absolute; right: 0; top: 0; height: 100%; width: 40%; background: radial-gradient(circle at center, rgba(79, 70, 229, 0.15), transparent 70%);">
+        </div>
+        <div class="container" style="position: relative; z-index: 2;">
+            <div
+                style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 1.5rem;">
+                    <div
+                        style="width: 72px; height: 72px; background: rgba(255,255,255,0.1); backdrop-filter: blur(12px); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 8px 16px rgba(0,0,0,0.2);">
+                        🧔
+                    </div>
+                    <div>
+                        <div
+                            style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #a5b4fc; font-weight: 700; margin-bottom: 0.25rem;">
+                            Individual Donor</div>
+                        <h1
+                            style="font-weight: 900; font-size: 2.2rem; margin: 0; line-height: 1; letter-spacing: -0.5px;">
+                            {{ current_user.name }}</h1>
+                        <div style="display: flex; gap: 1rem; margin-top: 0.75rem;">
+                            <span
+                                style="font-size: 0.8rem; background: rgba(99, 102, 241, 0.2); padding: 0.2rem 0.6rem; border-radius: 6px; color: #c7d2fe;">Verified
+                                Member</span>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <a href="{{ url_for('general_donate') }}" class="btn"
+                        style="background: #ffffff; color: #4338ca; font-weight: 800; padding: 0.8rem 2rem; border-radius: 12px; font-size: 0.9rem; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-decoration: none; transition: 0.3s;"
+                        onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                        Donate Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="margin-top: -3rem; position: relative; z-index: 10;">
+        <!-- Summary KPI Stats -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #eef2ff; color: #4f46e5;">❤️</div>
+                <div>
+                    <div style="font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase;">Total
+                        Donations</div>
+                    <div style="font-size: 1.8rem; font-weight: 900; color: #1e293b;">{{ donations|length }}</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #f0fdf4; color: #16a34a;">🌱</div>
+                <div>
+                    <div style="font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase;">Total
+                        Impact</div>
+                    <div style="font-size: 1.8rem; font-weight: 900; color: #1e293b;">₹{{
+                        "{:,}".format(donations|sum(attribute='amount')|default(0)) }}</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #fff7ed; color: #ea580c;">🛡️</div>
+                <div>
+                    <div style="font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase;">80G
+                        Benefits</div>
+                    <div style="font-size: 1.8rem; font-weight: 900; color: #1e293b;">Eligible</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #fdf2f8; color: #db2777;">🌟</div>
+                <div>
+                    <div style="font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase;">
+                        Volunteer Hours</div>
+                    <div style="font-size: 1.8rem; font-weight: 900; color: #1e293b;">12h</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Left Main Column -->
+            <div>
+                <!-- Certificate Vault Section -->
+                <div style="margin-bottom: 2.5rem;">
+                    <div class="section-title">
+                        <span>🏛️</span> Official 80G Certificates
+                        <span
+                            style="font-size: 0.7rem; background: #ecfdf5; color: #047857; padding: 0.2rem 0.6rem; border-radius: 99px; margin-left: auto; border: 1px solid #a7f3d0;">Verified
+                            for FY 2024-25</span>
+                    </div>
+
+                    {% if donations %}
+                    <div class="certificate-grid">
+                        {% for donation in donations[:2] %}
+                        <!-- Premium Certificate Card -->
+                        <div class="cert-card">
+                            <div class="cert-header">
+                                <span
+                                    style="font-family: 'Times New Roman', serif; font-weight: 700; color: #334155; font-size: 0.9rem;">
+                                    <i class="fas fa-file-invoice-dollar"
+                                        style="color: #64748b; margin-right: 0.5rem;"></i> Tax Receipt
+                                </span>
+                                <span class="cert-badge">80G Verified</span>
+                            </div>
+                            <div class="cert-body">
+                                <div class="cert-seal">🏛️</div>
+                                <h4
+                                    style="font-size: 1.1rem; font-weight: 800; color: #0f172a; margin-bottom: 0.25rem;">
+                                    ₹{{ "{:,}".format(donation.amount) }}</h4>
+                                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Donation to
+                                    <strong>{{ donation.ngo_name }}</strong>
+                                </p>
+
+                                <div
+                                    style="display: flex; gap: 1rem; font-size: 0.75rem; color: #475569; margin-bottom: 1.25rem; background: #f8fafc; padding: 0.5rem; border-radius: 8px;">
+                                    <div>
+                                        <div style="color: #94a3b8; font-size: 0.65rem; text-transform: uppercase;">Date
+                                        </div>
+                                        <div style="font-weight: 600;">{{ donation.date }}</div>
+                                    </div>
+                                    <div>
+                                        <div style="color: #94a3b8; font-size: 0.65rem; text-transform: uppercase;">Cert
+                                            ID</div>
+                                        <div style="font-weight: 600; font-family: monospace;">CSR-{{ donation.amount
+                                            }}-{{ loop.index }}X</div>
+                                    </div>
+                                </div>
+
+                                <a href="{{ url_for('view_certificate', donation_id=donation.id) }}" target="_blank"
+                                    style="text-decoration: none; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: #1e293b; color: white; border: none; padding: 0.75rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: 0.2s;"
+                                    onmouseover="this.style.background='#0f172a'"
+                                    onmouseout="this.style.background='#1e293b'">
+                                    <i class="fas fa-eye"></i> View Official Certificate
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div
+                        style="text-align: center; padding: 2rem; background: white; border-radius: 16px; border: 1px dashed #e2e8f0; margin-bottom: 2rem;">
+                        <p style="color: #64748b;">No tax certificates generated yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Recent Transactions Table -->
+                <div
+                    style="background: white; border-radius: 20px; padding: 2rem; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);">
+                    <div class="section-title" style="margin-bottom: 1.5rem;">
+                        <span>📜</span> Transaction History
+                    </div>
+
+                    {% if donations %}
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid #f1f5f9;">
+                                    <th
+                                        style="text-align: left; padding: 1rem; color: #94a3b8; font-size: 0.75rem; text-transform: uppercase;">
+                                        NGO Partner</th>
+                                    <th
+                                        style="text-align: right; padding: 1rem; color: #94a3b8; font-size: 0.75rem; text-transform: uppercase;">
+                                        Amount</th>
+                                    <th
+                                        style="text-align: center; padding: 1rem; color: #94a3b8; font-size: 0.75rem; text-transform: uppercase;">
+                                        Status</th>
+                                    <th
+                                        style="text-align: right; padding: 1rem; color: #94a3b8; font-size: 0.75rem; text-transform: uppercase;">
+                                        Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for donation in donations %}
+                                <tr style="border-bottom: 1px solid #f8fafc;">
+                                    <td style="padding: 1rem;">
+                                        <div style="font-weight: 700; color: #1e293b;">{{ donation.ngo_name }}</div>
+                                        <div style="font-size: 0.75rem; color: #64748b;">{{
+                                            donation.date.strftime('%Y-%m-%d') if donation.date.strftime else
+                                            donation.date }}</div>
+                                    </td>
+                                    <td style="padding: 1rem; text-align: right; font-weight: 700; color: #059669;">₹{{
+                                        donation.amount }}</td>
+                                    <td style="padding: 1rem; text-align: center;">
+                                        <span
+                                            style="background: #dcfce7; color: #166534; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.7rem; font-weight: 800;">PAID</span>
+                                    </td>
+                                    <td style="padding: 1rem; text-align: right;">
+                                        <a href="#"
+                                            style="font-size: 0.8rem; font-weight: 700; color: #4f46e5; text-decoration: none;">View
+                                            Details</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div style="background: white; border-radius: 20px; padding: 1.5rem; border: 1px solid #e2e8f0;">
+                    <h4 class="section-title" style="font-size: 1rem;">✨ 2024 Impact Goal</h4>
+                    <div
+                        style="margin-bottom: 0.5rem; display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700;">
+                        <span style="color: #64748b;">Annual Pledge</span>
+                        <span style="color: #1e293b;">₹1,00,000</span>
+                    </div>
+                    <div
+                        style="height: 10px; background: #f1f5f9; border-radius: 99px; overflow: hidden; margin-bottom: 1rem;">
+                        <div
+                            style="width: 45%; height: 100%; background: linear-gradient(90deg, #4f46e5, #818cf8); border-radius: 99px;">
+                        </div>
+                    </div>
+                    <a href="{{ url_for('general_donate') }}"
+                        style="display: block; text-align: center; background: #1e1b4b; color: white; padding: 0.75rem; border-radius: 10px; font-weight: 700; font-size: 0.85rem; text-decoration: none;">Boost
+                        Your Impact ⚡</a>
+                </div>
+
+                <div
+                    style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%); border-radius: 20px; padding: 1.5rem; color: white;">
+                    <h4
+                        style="font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="font-size: 1.5rem;">🛡️</span> 100% Secure
+                    </h4>
+                    <p style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 1.5rem;">All your
+                        donations are routed through verified 80G compliant partners.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

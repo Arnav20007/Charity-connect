@@ -1,0 +1,676 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+    :root {
+        --ngo-bg: #f8fafc;
+        --ngo-sidebar: #ffffff;
+        --ngo-active: #f0fdf4;
+        --ngo-text: #0f172a;
+        --ngo-primary: #0d9488;
+        --ngo-primary-dark: #0f766e;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+
+    body {
+        background-color: var(--ngo-bg);
+    }
+
+    .settings-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 2rem;
+        min-height: 85vh;
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 2.5rem;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Sidebar */
+    .settings-sidebar {
+        background: var(--ngo-sidebar);
+        border-radius: 20px;
+        padding: 2rem;
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+        box-shadow: var(--shadow-md);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .sidebar-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding-bottom: 2rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .ngo-icon-large {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--ngo-primary), var(--ngo-primary-dark));
+        color: white;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 10px 20px -5px rgba(13, 148, 136, 0.4);
+    }
+
+    .ngo-meta h3 {
+        font-size: 1.25rem;
+        font-weight: 800;
+        margin: 0 0 0.5rem 0;
+        color: var(--ngo-text);
+        line-height: 1.2;
+    }
+
+    .ngo-meta span {
+        font-size: 0.75rem;
+        color: var(--ngo-primary);
+        background: var(--ngo-active);
+        padding: 0.25rem 0.75rem;
+        border-radius: 99px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    .sidebar-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        border-radius: 12px;
+        color: #64748b;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid transparent;
+    }
+
+    .menu-item:hover {
+        background: #f8fafc;
+        color: var(--ngo-text);
+        transform: translateX(4px);
+    }
+
+    .menu-item.active {
+        background: var(--ngo-active);
+        color: var(--ngo-primary-dark);
+        border-color: #ccfbf1;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .menu-item i {
+        width: 20px;
+        text-align: center;
+        transition: transform 0.2s;
+    }
+
+    .menu-item:hover i {
+        transform: scale(1.1);
+    }
+
+    .menu-divider {
+        height: 1px;
+        background: linear-gradient(to right, transparent, #e2e8f0, transparent);
+        margin: 1.5rem 0;
+    }
+
+    /* Main Panel */
+    .settings-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .settings-header-card {
+        background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+        border-radius: 24px;
+        padding: 3rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .settings-header-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .settings-header-card h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0 0 0.75rem 0;
+        letter-spacing: -0.02em;
+    }
+
+    .settings-header-card p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.1rem;
+        max-width: 600px;
+        line-height: 1.6;
+    }
+
+    /* Forms */
+    .form-card {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        box-shadow: var(--shadow-sm);
+        padding: 2.5rem;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .form-card:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--ngo-text);
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .card-title i {
+        color: var(--ngo-primary);
+        background: var(--ngo-active);
+        padding: 0.5rem;
+        border-radius: 8px;
+        font-size: 1rem;
+    }
+
+    .input-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem 1.5rem;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #475569;
+        margin-bottom: 0.6rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .form-control,
+    .form-select {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        border: 2px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        background: #f1f5f9;
+        /* Subtle tint to make white cursor/caret visible */
+        color: #0f172a;
+        font-weight: 500;
+        caret-color: #000000;
+        /* Force black cursor */
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        outline: none;
+        border-color: var(--ngo-primary);
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1);
+        color: #000;
+        caret-color: #000000;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Action Bar */
+    .action-bar-floating {
+        background: white;
+        padding: 1.25rem 2rem;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        bottom: 2rem;
+        border: 1px solid #e2e8f0;
+        z-index: 10;
+        margin-top: 1rem;
+        /* Animation & Visibility */
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(20px);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        pointer-events: none;
+    }
+
+    .action-bar-floating.is-visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: all;
+    }
+
+    .status-text {
+        font-size: 0.9rem;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-ngo-primary {
+        background: linear-gradient(135deg, var(--ngo-primary) 0%, var(--ngo-primary-dark) 100%);
+        color: white;
+        padding: 0.85rem 2.5rem;
+        border-radius: 12px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s;
+        box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.3);
+    }
+
+    .btn-ngo-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(13, 148, 136, 0.4);
+    }
+
+    .btn-ngo-secondary {
+        background: white;
+        color: #64748b;
+        border: 2px solid #e2e8f0;
+        padding: 0.85rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-ngo-secondary:hover {
+        background: #f1f5f9;
+        color: #334155;
+        border-color: #cbd5e1;
+    }
+
+    @media (max-width: 1024px) {
+        .settings-container {
+            grid-template-columns: 1fr;
+            padding: 2rem 1rem;
+        }
+
+        .settings-sidebar {
+            position: relative;
+            top: 0;
+            margin-bottom: 2rem;
+        }
+
+        .input-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="settings-container">
+    <!-- NGO Sidebar -->
+    <aside class="settings-sidebar">
+        <div class="sidebar-header">
+            <div class="ngo-icon-large">
+                <i class="fas fa-hand-holding-heart"></i>
+            </div>
+            <div class="ngo-meta">
+                <h3>{{ current_user.name }}</h3>
+                <span>Non-Profit Partner</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="#section-legal" class="menu-item active">
+                <i class="fas fa-sliders-h"></i> Organization Profile
+            </a>
+            <a href="#section-mission" class="menu-item">
+                <i class="fas fa-globe-asia"></i> Impact & Reach
+            </a>
+            <a href="#section-compliance" class="menu-item">
+                <i class="fas fa-file-contract"></i> Documents & Legal
+            </a>
+
+            <div class="menu-divider"></div>
+
+            <a href="{{ url_for('ngo_dashboard') }}" class="menu-item">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <a href="{{ url_for('logout') }}" class="menu-item" style="color: #ef4444;">
+                <i class="fas fa-sign-out-alt"></i> Log Out
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="settings-panel">
+
+        <!-- Header Card -->
+        <div class="settings-header-card">
+            <div class="header-content">
+                <h1>NGO Profile Settings</h1>
+                <p>Curate your organization's digital presence. Keep your mission, legal details, and impact metrics up
+                    to date to build trust with donors.</p>
+            </div>
+        </div>
+
+        <form action="{{ url_for('ngo_profile') }}" method="POST">
+
+            <!-- Section 1: Legal Identity -->
+            <div id="section-legal" class="form-card" style="margin-bottom: 2rem;">
+                <h3 class="card-title">
+                    <i class="fas fa-landmark"></i>
+                    Legal Identity
+                </h3>
+                <div class="input-grid">
+                    <div class="form-group full-width">
+                        <label>Official Organization Name</label>
+                        <input type="text" name="name" value="{{ current_user.name }}" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Legal Entity Type</label>
+                        <select name="reg_type" class="form-select">
+                            <option value="" disabled selected>Select Type</option>
+                            <option value="Trust" {% if profile.registration_type=='Trust' %}selected{% endif %}>
+                                Charitable Trust</option>
+                            <option value="Society" {% if profile.registration_type=='Society' %}selected{% endif %}>
+                                Registered Society</option>
+                            <option value="Section 8" {% if profile.registration_type=='Section 8' %}selected{% endif
+                                %}>Section 8 Company</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Registration Number / ID</label>
+                        <input type="text" name="reg_num" value="{{ profile.registration_number or '' }}"
+                            class="form-control" placeholder="Required for verification">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Mission & Reach -->
+            <div id="section-mission" class="form-card" style="margin-bottom: 2rem;">
+                <h3 class="card-title">
+                    <i class="fas fa-bullseye"></i>
+                    Mission & Impact
+                </h3>
+                <div class="input-grid">
+                    <div class="form-group">
+                        <label>Headquarters City</label>
+                        <input type="text" name="city" value="{{ profile.city or '' }}" class="form-control"
+                            placeholder="Main operating city">
+                    </div>
+                    <div class="form-group">
+                        <label>State</label>
+                        <input type="text" name="state" value="{{ profile.state or '' }}" class="form-control"
+                            placeholder="State/Province">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Focus Areas (Comma Separated)</label>
+                        <input type="text" name="focus" value="{{ profile.focus_areas or '' }}"
+                            placeholder="e.g. Education, Healthcare, Rural Dev, Women Empowerment" class="form-control">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Mission Description</label>
+                        <textarea name="description" rows="4" class="form-control"
+                            placeholder="Describe your organization's vision and mission in detail...">{{ profile.description or '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Contact & Logistics -->
+            <div class="form-card" style="margin-bottom: 2rem;">
+                <h3 class="card-title">
+                    <i class="fas fa-address-card"></i>
+                    Representative Contact & Logistics
+                </h3>
+                <div class="input-grid">
+                    <div class="form-group">
+                        <label>Contact Person Name</label>
+                        <input type="text" name="contact_name" value="{{ profile.contact_person_name or '' }}"
+                            class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" name="contact_phone" value="{{ profile.contact_person_phone or '' }}"
+                            class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Official Email</label>
+                        <input type="email" name="official_email"
+                            value="{{ profile.official_email or current_user.email }}" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Year of Establishment</label>
+                        <input type="number" name="est_year" value="{{ profile.year_of_establishment or '' }}"
+                            class="form-control">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Registered Office Address</label>
+                        <textarea name="office_address" rows="2"
+                            class="form-control">{{ profile.office_address or '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Compliance & Legal Status -->
+            <div id="section-compliance" class="form-card" style="margin-bottom: 2rem;">
+                <h3 class="card-title">
+                    <i class="fas fa-shield-alt"></i>
+                    Documents & Legal Status
+                </h3>
+                <div class="input-grid">
+                    <div class="form-group">
+                        <label>12A Status</label>
+                        <div style="display: flex; gap: 1rem; align-items: center; height: 100%;">
+                            <input type="checkbox" name="has_12a" {% if profile.has_12a %}checked{% endif %}
+                                style="width: 20px; height: 20px;">
+                            <span>Registered</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>80G Status</label>
+                        <div style="display: flex; gap: 1rem; align-items: center; height: 100%;">
+                            <input type="checkbox" name="has_80g" {% if profile.has_80g %}checked{% endif %}
+                                style="width: 20px; height: 20px;">
+                            <span>Registered</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>CSR-1 Status</label>
+                        <div style="display: flex; gap: 1rem; align-items: center; height: 100%;">
+                            <input type="checkbox" name="has_csr1" {% if profile.has_csr1 %}checked{% endif %}
+                                style="width: 20px; height: 20px;">
+                            <span>Registered</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>FCRA Status</label>
+                        <select name="fcra_status" class="form-select">
+                            <option value="Not Applicable" {% if profile.fcra_status=='Not Applicable' %}selected{%
+                                endif %}>Not Applicable</option>
+                            <option value="No" {% if profile.fcra_status=='No' %}selected{% endif %}>No</option>
+                            <option value="Yes" {% if profile.fcra_status=='Yes' %}selected{% endif %}>Yes</option>
+                        </select>
+                    </div>
+                </div>
+                <div
+                    style="margin-top: 1.5rem; padding: 1rem; background: #f0f9ff; border-radius: 12px; border: 1px solid #e0f2fe;">
+                    <p style="margin:0; font-size: 0.85rem; color: #0369a1;"><i class="fas fa-info-circle"></i> Document
+                        uploads are only available during initial onboarding or through admin support to ensure data
+                        integrity.</p>
+                </div>
+            </div>
+
+            <!-- Section 5: Branding & Bank -->
+            <div class="form-card" style="margin-bottom: 2rem;">
+                <h3 class="card-title">
+                    <i class="fas fa-university"></i>
+                    Banking & Branding
+                </h3>
+                <div class="input-grid">
+                    <div class="form-group">
+                        <label>Bank Name</label>
+                        <input type="text" name="bank_name" value="{{ profile.bank_name or '' }}" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>IFSC Code</label>
+                        <input type="text" name="ifsc" value="{{ profile.ifsc_code or '' }}" class="form-control">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Account Number</label>
+                        <input type="text" name="acc_num" value="{{ profile.account_number or '' }}"
+                            class="form-control">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Action Bar -->
+            <div class="action-bar-floating" id="saveActionBar">
+                <div class="status-text">
+                    <i class="fas fa-info-circle" style="color: var(--ngo-primary);"></i>
+                    <span id="statusMessage">You have unsaved changes</span>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="button" class="btn-ngo-secondary" onclick="window.location.reload()">Discard</button>
+                    <button type="submit" class="btn-ngo-primary">
+                        <i class="fas fa-save"></i> Save Profile
+                    </button>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector('form');
+        const actionBar = document.getElementById('saveActionBar');
+
+        function getFormValues(f) {
+            const data = new FormData(f);
+            const values = {};
+            for (let [key, value] of data.entries()) {
+                if (values[key]) {
+                    if (!Array.isArray(values[key])) values[key] = [values[key]];
+                    values[key].push(value);
+                } else {
+                    values[key] = value;
+                }
+            }
+            // Add unchecked checkboxes manually as FormData skips them
+            f.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                if (!cb.checked && !values[cb.name]) {
+                    values[cb.name] = false;
+                }
+            });
+            // Textareas
+            f.querySelectorAll('textarea').forEach(ta => {
+                values[ta.name] = ta.value;
+            });
+            return values;
+        }
+
+        const initialValues = getFormValues(form);
+
+        function checkChanges() {
+            const currentValues = getFormValues(form);
+            let hasChanges = false;
+
+            const allKeys = new Set([...Object.keys(initialValues), ...Object.keys(currentValues)]);
+
+            for (let key of allKeys) {
+                if (JSON.stringify(initialValues[key]) !== JSON.stringify(currentValues[key])) {
+                    hasChanges = true;
+                    break;
+                }
+            }
+
+            if (hasChanges) {
+                actionBar.classList.add('is-visible');
+            } else {
+                actionBar.classList.remove('is-visible');
+            }
+        }
+
+        form.addEventListener('input', checkChanges);
+        form.addEventListener('change', checkChanges);
+
+        // Sidebar Active State Tracking
+        const menuItems = document.querySelectorAll('.menu-item[href^="#"]');
+        const sections = document.querySelectorAll('.form-card[id]');
+
+        window.addEventListener('scroll', () => {
+            let current = "";
+            sections.forEach((section) => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= sectionTop - 150) {
+                    current = section.getAttribute("id");
+                }
+            });
+
+            menuItems.forEach((li) => {
+                li.classList.remove("active");
+                if (li.getAttribute("href").includes(current)) {
+                    li.classList.add("active");
+                }
+            });
+        });
+
+        menuItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                menuItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+    });
+</script>
+
+{% endblock %}

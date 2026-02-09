@@ -1,0 +1,667 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    .onboarding-page {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding: 3rem 0;
+    }
+
+    .onboarding-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    /* Progress Stepper */
+    .stepper {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 3rem;
+        position: relative;
+    }
+
+    .stepper::before {
+        content: '';
+        position: absolute;
+        top: 24px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #e2e8f0;
+        z-index: 1;
+    }
+
+    .step {
+        position: relative;
+        z-index: 2;
+        background: #f8fafc;
+        padding: 0 1rem;
+        text-align: center;
+        flex: 1;
+    }
+
+    .step-circle {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: white;
+        border: 2px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin: 0 auto 0.75rem;
+        transition: all 0.3s;
+        color: #64748b;
+    }
+
+    .step.active .step-circle {
+        border-color: #059669;
+        background: #059669;
+        color: white;
+        box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+    }
+
+    .step.completed .step-circle {
+        background: #059669;
+        border-color: #059669;
+        color: white;
+    }
+
+    .step-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .step.active .step-label {
+        color: #059669;
+    }
+
+    /* Form Card */
+    .form-card {
+        background: white;
+        border-radius: 24px;
+        padding: 3rem;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+    }
+
+    .form-step {
+        display: none;
+    }
+
+    .form-step.active {
+        display: block;
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .form-header {
+        margin-bottom: 2.5rem;
+        border-bottom: 1px solid #f1f5f9;
+        padding-bottom: 1.5rem;
+    }
+
+    .form-header h2 {
+        font-weight: 850;
+        color: #1e293b;
+        font-size: 1.75rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-header p {
+        color: #64748b;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 2rem 0 1.25rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .section-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #f1f5f9;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.2s;
+        background: #f8fafc;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #059669;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .file-upload-wrapper {
+        position: relative;
+        border: 2px dashed #e2e8f0;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.2s;
+        background: #f8fafc;
+        cursor: pointer;
+    }
+
+    .file-upload-wrapper:hover {
+        border-color: #059669;
+        background: #f0fdf4;
+    }
+
+    .file-upload-wrapper input[type="file"] {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .upload-icon {
+        font-size: 2rem;
+        color: #94a3b8;
+        margin-bottom: 0.5rem;
+    }
+
+    .btn-nav {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .btn-next {
+        background: #059669;
+        color: white;
+        border: none;
+        padding: 0.85rem 2.5rem;
+        border-radius: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-next:hover {
+        background: #047857;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(5, 150, 105, 0.3);
+    }
+
+    .btn-prev {
+        background: white;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+        padding: 0.85rem 2.5rem;
+        border-radius: 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .btn-prev:hover {
+        color: #1e293b;
+        border-color: #cbd5e1;
+    }
+
+    /* Mobile */
+    @media (max-width: 640px) {
+        .grid-2 {
+            grid-template-columns: 1fr;
+        }
+
+        .form-card {
+            padding: 1.5rem;
+        }
+
+        .stepper {
+            display: none;
+        }
+    }
+</style>
+
+<div class="onboarding-page">
+    <div class="onboarding-container">
+        <!-- Progress Stepper -->
+        <div class="stepper">
+            <div class="step active" id="stepIndicator1">
+                <div class="step-circle">1</div>
+                <div class="step-label">Organization</div>
+            </div>
+            <div class="step" id="stepIndicator2">
+                <div class="step-circle">2</div>
+                <div class="step-label">Compliance</div>
+            </div>
+            <div class="step" id="stepIndicator3">
+                <div class="step-circle">3</div>
+                <div class="step-label">Bank & Legal</div>
+            </div>
+            <div class="step" id="stepIndicator4">
+                <div class="step-circle">4</div>
+                <div class="step-label">Review</div>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" id="onboardingForm">
+            <!-- Step 1: Basic & Contact Info -->
+            <div class="form-card form-step active" id="step1">
+                <div class="form-header">
+                    <h2>Tell us about your NGO</h2>
+                    <p>Provide organization and contact details for verification.</p>
+                </div>
+
+                <div class="section-title">🏢 Basic Information</div>
+
+                <div class="form-group">
+                    <label>Official NGO Name</label>
+                    <input type="text" name="ngo_name" class="form-control" value="{{ current_user.name }}" required>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Registration Type</label>
+                        <select name="reg_type" class="form-control" required>
+                            <option value="Trust">Trust</option>
+                            <option value="Society">Society</option>
+                            <option value="Section 8">Section 8 Company</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Registration Number</label>
+                        <input type="text" name="reg_num" class="form-control" placeholder="e.g. 12345/2024" required>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Year of Establishment</label>
+                        <input type="number" name="est_year" class="form-control" placeholder="YYYY" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Primary Cause / Focus Area</label>
+                        <select name="focus_area" class="form-control" required>
+                            <option value="Education">Education</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Environment">Environment</option>
+                            <option value="Women Empowerment">Women Empowerment</option>
+                            <option value="Animal Welfare">Animal Welfare</option>
+                            <option value="Disaster Relief">Disaster Relief</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" name="city" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>State</label>
+                        <input type="text" name="state" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Organization Description</label>
+                    <textarea name="description" class="form-control" rows="3"
+                        placeholder="Briefly describe your NGO's mission and impact."></textarea>
+                </div>
+
+                <div class="section-title">📞 Contact Information</div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Contact Person Name</label>
+                        <input type="text" name="contact_name" class="form-control" placeholder="Point of contact"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label>Official Phone Number</label>
+                        <input type="tel" name="contact_phone" class="form-control" placeholder="+91 XXXXX XXXXX"
+                            required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Official Email Address</label>
+                    <input type="email" name="official_email" class="form-control" value="{{ current_user.email }}"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label>Registered Office Address</label>
+                    <textarea name="office_address" class="form-control" rows="2"
+                        placeholder="Complete address as per registration"></textarea>
+                </div>
+
+                <div class="btn-nav">
+                    <div></div>
+                    <button type="button" class="btn-next" onclick="nextStep(2)">Continue to Compliance</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Compliance -->
+            <div class="form-card form-step" id="step2">
+                <div class="form-header">
+                    <h2>Compliance & Tax Status</h2>
+                    <p>Compliance documentation is mandatory for receiving CSR funds.</p>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    <!-- 12A -->
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 16px; border: 1px solid #e2e8f0;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h4 style="margin:0; font-weight: 800;">Section 12A Certificate</h4>
+                            <div class="form-check" style="margin:0;">
+                                <input type="checkbox" name="has_12a" id="has12a"
+                                    onchange="toggleFile('12aFile', this)">
+                                <label for="has12a">I have this certificate</label>
+                            </div>
+                        </div>
+                        <div id="12aFile" style="display: none;">
+                            <div class="file-upload-wrapper">
+                                <i class="fas fa-file-pdf upload-icon"></i>
+                                <p style="margin:0; font-size: 0.85rem; color:#64748b;">Upload 12A Certificate (PDF)</p>
+                                <input type="file" name="cert_12a" accept=".pdf">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 80G -->
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 16px; border: 1px solid #e2e8f0;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h4 style="margin:0; font-weight: 800;">Section 80G Certificate</h4>
+                            <div class="form-check" style="margin:0;">
+                                <input type="checkbox" name="has_80g" id="has80g"
+                                    onchange="toggleFile('80gFile', this)">
+                                <label for="has80g">I have this certificate</label>
+                            </div>
+                        </div>
+                        <div id="80gFile" style="display: none;">
+                            <div class="file-upload-wrapper">
+                                <i class="fas fa-file-pdf upload-icon"></i>
+                                <p style="margin:0; font-size: 0.85rem; color:#64748b;">Upload 80G Certificate (PDF)</p>
+                                <input type="file" name="cert_80g" accept=".pdf">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CSR-1 -->
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 16px; border: 1px solid #e2e8f0;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h4 style="margin:0; font-weight: 800;">CSR-1 Form Acknowledgement</h4>
+                            <div class="form-check" style="margin:0;">
+                                <input type="checkbox" name="has_csr1" id="hascsr1"
+                                    onchange="toggleFile('csr1File', this)">
+                                <label for="hascsr1">I have CSR-1 registration</label>
+                            </div>
+                        </div>
+                        <div id="csr1File" style="display: none;">
+                            <div class="file-upload-wrapper">
+                                <i class="fas fa-file-pdf upload-icon"></i>
+                                <p style="margin:0; font-size: 0.85rem; color:#64748b;">Upload CSR-1 Acknowledgement
+                                    (PDF)</p>
+                                <input type="file" name="cert_csr1" accept=".pdf">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FCRA -->
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 16px; border: 1px solid #e2e8f0;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h4 style="margin:0; font-weight: 800;">FCRA Registration</h4>
+                            <div class="form-check" style="margin:0;">
+                                <select name="fcra_status" class="form-control"
+                                    style="width: auto; padding: 0.25rem 0.5rem;" onchange="toggleFCRAFile(this.value)">
+                                    <option value="Not Applicable">Not Applicable</option>
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="fcraFile" style="display: none;">
+                            <div class="file-upload-wrapper">
+                                <i class="fas fa-file-pdf upload-icon"></i>
+                                <p style="margin:0; font-size: 0.85rem; color:#64748b;">Upload FCRA Certificate (PDF)
+                                </p>
+                                <input type="file" name="cert_fcra" accept=".pdf">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-nav">
+                    <button type="button" class="btn-prev" onclick="nextStep(1)">Back</button>
+                    <button type="button" class="btn-next" onclick="nextStep(3)">Continue to Banking & Legal</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Bank Details & Branding -->
+            <div class="form-card form-step" id="step3">
+                <div class="form-header">
+                    <h2>Banking & Branding</h2>
+                    <p>Details for fund transfer and how your NGO appears to donors.</p>
+                </div>
+
+                <div class="section-title">🏦 Bank Account Details</div>
+
+                <div class="form-group">
+                    <label>Bank Name</label>
+                    <input type="text" name="bank_name" class="form-control" placeholder="e.g. State Bank of India"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label>Account Holder Name</label>
+                    <input type="text" name="acc_holder" class="form-control" placeholder="Registered NGO Name"
+                        required>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Account Number</label>
+                        <input type="text" name="acc_num" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>IFSC Code</label>
+                        <input type="text" name="ifsc" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Cancelled Cheque / Passbook Copy</label>
+                    <div class="file-upload-wrapper">
+                        <i class="fas fa-university upload-icon"></i>
+                        <p style="margin:0; font-size: 0.85rem; color:#64748b;">Upload Clear Copy (PDF / JPG)</p>
+                        <input type="file" name="cheque_copy" accept=".pdf,.jpg,.png" required>
+                    </div>
+                </div>
+
+                <div class="section-title">✨ Branding & Visuals</div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>NGO Logo</label>
+                        <div class="file-upload-wrapper" style="padding: 1rem;">
+                            <i class="fas fa-image" style="color: #94a3b8; margin-bottom: 0.25rem;"></i>
+                            <p style="margin:0; font-size: 0.75rem;">Logo (PNG/JPG)</p>
+                            <input type="file" name="logo" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Cover Image (Optional)</label>
+                        <div class="file-upload-wrapper" style="padding: 1rem;">
+                            <i class="fas fa-camera" style="color: #94a3b8; margin-bottom: 0.25rem;"></i>
+                            <p style="margin:0; font-size: 0.75rem;">Impact Photo</p>
+                            <input type="file" name="cover" accept="image/*">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-nav">
+                    <button type="button" class="btn-prev" onclick="nextStep(2)">Back</button>
+                    <button type="button" class="btn-next" onclick="nextStep(4)">Review & Submit</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Final Review -->
+            <div class="form-card form-step" id="step4">
+                <div class="form-header">
+                    <h2>Final Declaration</h2>
+                    <p>Review and confirm your compliance commitment.</p>
+                </div>
+
+                <div
+                    style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1.5rem; border-radius: 16px; margin-bottom: 2.5rem; display: flex; gap: 1rem; align-items: flex-start;">
+                    <div style="font-size: 1.5rem;">🛡️</div>
+                    <div>
+                        <h4 style="color: #166534; margin: 0 0 0.25rem 0;">Compliance Promise</h4>
+                        <p style="color: #166534; font-size: 0.9rem; margin:0;">By submitting, you agree to follow the
+                            Charity Connect 'Zero-Tolerance Policy' for misallocation of CSR funds.</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div class="form-check" style="align-items: flex-start; gap: 1rem;">
+                        <input type="checkbox" name="declaration_confirmed" id="declare1" required
+                            style="margin-top: 0.35rem; width: 20px; height: 20px;">
+                        <label for="declare1"
+                            style="font-weight: 600; font-size: 0.95rem; color: #334155; cursor: pointer;">I hereby
+                            declare that the information provided is true and correct. I understand that any false
+                            declaration will lead to permanent de-listing and termination of our account.</label>
+                    </div>
+
+                    <div class="form-check" style="align-items: flex-start; gap: 1rem;">
+                        <input type="checkbox" name="consent_confirmed" id="declare2" required
+                            style="margin-top: 0.35rem; width: 20px; height: 20px;">
+                        <label for="declare2"
+                            style="font-weight: 600; font-size: 0.95rem; color: #334155; cursor: pointer;">I consent to
+                            the verification of the uploaded documents by the platform's audit team and corporate CSR
+                            committees during fund allocation.</label>
+                    </div>
+                </div>
+
+                <div class="btn-nav">
+                    <button type="button" class="btn-prev" onclick="nextStep(3)">Back</button>
+                    <button type="submit" class="btn-next" style="padding: 1rem 3.5rem; font-size: 1.1rem;">Submit for
+                        Verification</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function nextStep(step) {
+        if (step > 1) {
+            const currentStep = document.querySelector('.form-step.active');
+            const requiredInputs = currentStep.querySelectorAll('input[required], select[required]');
+            let allValid = true;
+
+            requiredInputs.forEach(input => {
+                if (!input.value) {
+                    allValid = false;
+                    input.style.borderColor = '#ef4444';
+                    input.style.backgroundColor = '#fef2f2';
+                } else {
+                    input.style.borderColor = '#e2e8f0';
+                    input.style.backgroundColor = '#f8fafc';
+                }
+            });
+
+            if (!allValid) {
+                alert("Please fill in all required fields before proceeding.");
+                return;
+            }
+        }
+
+        // Handle step navigation
+        document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+        document.getElementById('step' + step).classList.add('active');
+
+        // Update indicators
+        document.querySelectorAll('.step').forEach((s, idx) => {
+            const stepNum = idx + 1;
+            if (stepNum < step) {
+                s.classList.add('completed');
+                s.classList.remove('active');
+            } else if (stepNum === step) {
+                s.classList.add('active');
+                s.classList.remove('completed');
+            } else {
+                s.classList.remove('active', 'completed');
+            }
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleFile(divId, checkbox) {
+        const div = document.getElementById(divId);
+        div.style.display = checkbox.checked ? 'block' : 'none';
+        const fileInput = div.querySelector('input[type="file"]');
+        if (checkbox.checked) fileInput.setAttribute('required', 'required');
+        else fileInput.removeAttribute('required');
+    }
+
+    function toggleFCRAFile(val) {
+        const div = document.getElementById('fcraFile');
+        div.style.display = (val === 'Yes') ? 'block' : 'none';
+        const fileInput = div.querySelector('input[type="file"]');
+        if (val === 'Yes') fileInput.setAttribute('required', 'required');
+        else fileInput.removeAttribute('required');
+    }
+</script>
+{% endblock %}

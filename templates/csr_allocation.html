@@ -1,0 +1,128 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div style="max-width: 800px; margin: 0 auto;">
+        <div
+            style="background: white; padding: 2.5rem; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); border: 1px solid var(--gray-200);">
+            <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--gray-100); padding-bottom: 1.5rem;">
+                <h2 style="font-weight: 800; color: var(--gray-900);">CSR Allocation Review</h2>
+                <p style="color: var(--gray-500);">Verify compliance and confirm your contribution to <strong>{{
+                        project.title }}</strong></p>
+            </div>
+
+            <form action="{{ url_for('allocate_csr', project_id=project.id) }}" method="POST">
+                <!-- NGO Compliance Badge -->
+                <div
+                    style="background: var(--accent-50); border: 1px solid var(--accent-200); padding: 1rem; border-radius: var(--radius-md); display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+                    <div style="font-size: 1.5rem;">🛡️</div>
+                    <div>
+                        <strong style="color: var(--accent-800); display: block;">NGO CSR-1 Verified</strong>
+                        <span style="font-size: 0.85rem; color: var(--accent-700);">Eligible to receive CSR funds under
+                            Schedule VII.</span>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div
+                        style="background: var(--gray-50); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--gray-200);">
+                        <label
+                            style="font-weight: 700; color: var(--gray-600); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">Allocating
+                            For</label>
+                        <h3 style="margin: 0.5rem 0; font-size: 1.25rem;">{{ project.title }}</h3>
+                        <p style="color: var(--gray-500); font-size: 0.9rem; margin: 0;">By {{ project.ngo.user.name }}
+                        </p>
+                    </div>
+                    <div
+                        style="background: var(--gray-50); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--gray-200);">
+                        <label
+                            style="font-weight: 700; color: var(--gray-600); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">Financial
+                            Year</label>
+                        <h3 style="margin: 0.5rem 0; font-size: 1.25rem;">{{ company.financial_year }}</h3>
+                        <p style="color: var(--gray-500); font-size: 0.9rem; margin: 0;">Total Obligation: ₹{{
+                            "{:,}".format(company.csr_obligation) }}</p>
+                    </div>
+                </div>
+
+                <div style="margin: 2rem 0;">
+                    <label style="font-weight: 700; color: var(--gray-900); display: block; margin-bottom: 1rem;">Enter
+                        CSR Donation Amount (₹)</label>
+                    <div style="position: relative;">
+                        <span
+                            style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 1.5rem; color: var(--gray-400);">₹</span>
+                        <input type="number" name="amount" id="donation-amount" class="form-control"
+                            style="padding-left: 2.5rem; font-size: 1.5rem; font-weight: 800;" placeholder="0.00"
+                            required oninput="calculateFees()">
+                    </div>
+
+                    <!-- Compliance Message -->
+                    <div id="compliance-warning"
+                        style="display: none; margin-top: 1rem; padding: 1rem; background: #fffbeb; border: 1px solid #fef3c7; color: #92400e; border-radius: var(--radius-md); font-size: 0.9rem;">
+                        ⚠️ This amount exceeds your remaining CSR obligation for FY {{ company.financial_year }}.
+                        (Remaining: ₹{{ "{:,}".format(remaining) }})
+                    </div>
+                </div>
+
+                <div
+                    style="background: var(--gray-900); color: white; padding: 2rem; border-radius: var(--radius-xl); margin-top: 2rem;">
+                    <h4
+                        style="color: var(--gray-400); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.5rem;">
+                        Payment Summary</h4>
+
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                        <span>CSR Donation (100% to NGO)</span>
+                        <span id="summary-amount">₹0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                        <span>Platform Service Fee (Compliance & Reporting)</span>
+                        <span>₹50,000</span>
+                    </div>
+
+                    <div
+                        style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: 1.5rem; padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: 800; font-size: 1.25rem;">Total Payable</span>
+                        <span id="total-payable"
+                            style="font-weight: 800; font-size: 1.75rem; color: var(--accent-400);">₹50,000</span>
+                    </div>
+
+                    <input type="hidden" name="service_fee" value="50000">
+                </div>
+
+                <div style="margin: 2rem 0;">
+                    <label style="display: flex; gap: 0.75rem; cursor: pointer;">
+                        <input type="checkbox" required
+                            style="width: 20px; height: 20px; accent-color: var(--primary-500);">
+                        <span style="font-size: 0.9rem; color: var(--gray-600);">I confirm that this allocation is for
+                            <strong>Corporate Social Responsibility</strong> activities as per Schedule VII of the
+                            Companies Act, 2013.</span>
+                    </label>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary btn-lg" style="flex: 1;">Confirm CSR
+                        Allocation</button>
+                    <a href="{{ url_for('project_list') }}" class="btn btn-outline btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const remaining = {{ remaining }};
+    function calculateFees() {
+        const amount = parseFloat(document.getElementById('donation-amount').value) || 0;
+        const fee = 50000;
+        const total = amount + fee;
+
+        document.getElementById('summary-amount').textContent = '₹' + amount.toLocaleString();
+        document.getElementById('total-payable').textContent = '₹' + total.toLocaleString();
+
+        const warning = document.getElementById('compliance-warning');
+        if (amount > remaining) {
+            warning.style.display = 'block';
+        } else {
+            warning.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

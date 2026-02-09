@@ -1,0 +1,247 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    .admin-page {
+        background: #f1f5f9;
+        min-height: 100vh;
+        padding: 3rem 0;
+    }
+
+    .admin-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        margin-bottom: 2.5rem;
+    }
+
+    .page-header h1 {
+        font-weight: 850;
+        color: #0f172a;
+        font-size: 2rem;
+    }
+
+    .ngo-review-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .ngo-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .ngo-title h3 {
+        margin: 0;
+        font-weight: 850;
+        color: #1e293b;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .info-item label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        margin-bottom: 0.25rem;
+    }
+
+    .info-item span {
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .doc-links {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .doc-link {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        color: #3b82f6;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s;
+    }
+
+    .doc-link:hover {
+        background: #eff6ff;
+        border-color: #3b82f6;
+    }
+
+    .action-btns {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .btn-approve {
+        background: #059669;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.75rem;
+        border-radius: 10px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .btn-reject {
+        background: #dc2626;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.75rem;
+        border-radius: 10px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .rejection-form {
+        margin-top: 1rem;
+        display: none;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 5rem;
+        background: white;
+        border-radius: 20px;
+        color: #64748b;
+    }
+</style>
+
+<div class="admin-page">
+    <div class="admin-container">
+        <div class="page-header">
+            <h1>Compliance Command Center</h1>
+            <p>Review and verify incoming NGO registration requests.</p>
+        </div>
+
+        {% if pending_ngos %}
+        {% for ngo in pending_ngos %}
+        <div class="ngo-review-card">
+            <div class="ngo-title">
+                <h3>{{ ngo.user.name }}</h3>
+                <span
+                    style="font-size: 0.8rem; background: #fff7ed; color: #c2410c; padding: 0.4rem 0.8rem; border-radius: 99px; font-weight: 800;">Pending
+                    Review</span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Registration</label>
+                    <span>{{ ngo.registration_type }} - {{ ngo.registration_number }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Est. Year</label>
+                    <span>{{ ngo.year_of_establishment }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Focus Area</label>
+                    <span>{{ ngo.focus_areas }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Location</label>
+                    <span>{{ ngo.city }}, {{ ngo.state }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Contact Person</label>
+                    <span>{{ ngo.contact_person_name or 'Not Provided' }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Contact Phone</label>
+                    <span>{{ ngo.contact_person_phone or 'Not Provided' }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Official Email</label>
+                    <span>{{ ngo.official_email or ngo.user.email }}</span>
+                </div>
+                <div class="info-item">
+                    <label>FCRA Status</label>
+                    <span>{{ ngo.fcra_status }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Bank</label>
+                    <span>{{ ngo.bank_name }} ({{ ngo.ifsc_code }})</span>
+                </div>
+            </div>
+
+            <div class="doc-links">
+                {% if ngo.cert_12a_path %}
+                <a href="/static/uploads/{{ ngo.cert_12a_path }}" target="_blank" class="doc-link">📄 12A
+                    Certificate</a>
+                {% endif %}
+                {% if ngo.cert_80g_path %}
+                <a href="/static/uploads/{{ ngo.cert_80g_path }}" target="_blank" class="doc-link">📄 80G
+                    Certificate</a>
+                {% endif %}
+                {% if ngo.cert_csr1_path %}
+                <a href="/static/uploads/{{ ngo.cert_csr1_path }}" target="_blank" class="doc-link">📄 CSR-1 Filing</a>
+                {% endif %}
+                {% if ngo.cert_fcra_path %}
+                <a href="/static/uploads/{{ ngo.cert_fcra_path }}" target="_blank" class="doc-link">📄 FCRA Approval</a>
+                {% endif %}
+                {% if ngo.cancelled_cheque_path %}
+                <a href="/static/uploads/{{ ngo.cancelled_cheque_path }}" target="_blank" class="doc-link">🏦 Bank
+                    Proof</a>
+                {% endif %}
+            </div>
+
+            <div class="action-btns">
+                <form action="{{ url_for('verify_ngo', profile_id=ngo.id) }}" method="POST">
+                    <input type="hidden" name="action" value="approve">
+                    <button type="submit" class="btn-approve">Approve & Verify</button>
+                </form>
+                <button type="button" class="btn-reject" onclick="showRejection('rejectForm{{ ngo.id }}')">Reject
+                    Application</button>
+            </div>
+
+            <form id="rejectForm{{ ngo.id }}" action="{{ url_for('verify_ngo', profile_id=ngo.id) }}" method="POST"
+                class="rejection-form">
+                <input type="hidden" name="action" value="reject">
+                <textarea name="reason" class="form-control" placeholder="Provide reason for rejection..." required
+                    style="width:100%; margin-bottom: 1rem; padding: 0.75rem; border-radius: 10px; border: 1px solid #e2e8f0;"></textarea>
+                <button type="submit" class="btn-reject">Confirm Rejection</button>
+            </form>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">✅</div>
+            <h3>All Caught Up!</h3>
+            <p>There are no pending NGO verification requests at the moment.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function showRejection(formId) {
+        const form = document.getElementById(formId);
+        form.style.display = form.style.display === 'block' ? 'none' : 'block';
+    }
+</script>
+{% endblock %}

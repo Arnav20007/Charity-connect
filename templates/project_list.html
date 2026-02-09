@@ -1,0 +1,440 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="projects-page">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <div class="page-header-content">
+                <div>
+                    <span class="page-label">Browse & Fund</span>
+                    <h1>Active CSR Projects</h1>
+                    <p>Discover verified NGO projects aligned with Schedule VII categories</p>
+                </div>
+                <div class="header-stats">
+                    <div class="header-stat">
+                        <span class="header-stat-value">{{ projects|length }}</span>
+                        <span class="header-stat-label">Projects</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Filter Bar (decorative for now) -->
+        <div class="filter-bar">
+            <div class="filter-group">
+                <span class="filter-label">Categories:</span>
+                <button class="filter-chip active">All Projects</button>
+                <button class="filter-chip">Education</button>
+                <button class="filter-chip">Healthcare</button>
+                <button class="filter-chip">Environment</button>
+            </div>
+        </div>
+
+        <!-- Projects Grid -->
+        <div class="grid grid-3">
+            {% for project in projects %}
+            <div class="project-card-browse">
+                {% if project.image %}
+                <img src="{{ project.image }}" class="project-card-img" alt="{{ project.title }}">
+                {% endif %}
+                <div class="project-card-top">
+                    <span
+                        class="badge badge-{{ 'success' if project.category == 'Education' else 'info' if project.category == 'Healthcare' else 'warning' }}">
+                        {{ project.category }}
+                    </span>
+                    {% if project.category == 'Education' %}
+                    <span class="badge"
+                        style="background: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe; margin-left: 0.5rem;">⭐
+                        Featured</span>
+                    {% elif project.category == 'Environment' %}
+                    <span class="badge"
+                        style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; margin-left: 0.5rem;">🔥
+                        Urgent</span>
+                    {% endif %}
+                    <span class="project-location">📍 {{ project.location }}</span>
+                </div>
+
+                <h3 class="project-title">{{ project.title }}</h3>
+                <p class="project-description">{{ project.description[:120] }}{% if project.description|length > 120
+                    %}...{% endif %}</p>
+
+                <div class="project-ngo">
+                    <div class="ngo-mini-avatar">{{ project.ngo.user.name[:2].upper() }}</div>
+                    <span class="ngo-name">{{ project.ngo.user.name }}</span>
+                    <span class="verified-tick">✓</span>
+                </div>
+
+                <div class="project-funding-info">
+                    <div class="funding-amounts">
+                        <div class="funding-need">
+                            <span class="label">Still Needed</span>
+                            <span class="value">₹{{ "{:,}".format(project.budget - project.raised) }}</span>
+                        </div>
+                        <div class="funding-goal">
+                            <span class="label">Goal</span>
+                            <span class="value">₹{{ "{:,}".format(project.budget) }}</span>
+                        </div>
+                    </div>
+                    <div class="funding-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill"
+                                style="width: {{ (project.raised / project.budget * 100) if project.budget > 0 else 0 }}%;">
+                            </div>
+                        </div>
+                        <span class="progress-text">{{ ((project.raised / project.budget * 100) if project.budget > 0
+                            else 0)|round|int }}% funded</span>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('project_detail', id=project.id) }}" class="btn btn-primary project-btn">
+                    View & Donate →
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not projects %}
+        <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h3>No active projects</h3>
+            <p>Check back soon for new CSR projects from verified NGOs</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .projects-page {
+        padding-bottom: 4rem;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, var(--gray-900) 0%, var(--primary-900) 100%);
+        color: white;
+        padding: 3rem 0;
+        margin-bottom: 2rem;
+    }
+
+    .page-header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .page-label {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--primary-400);
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .page-header p {
+        opacity: 0.8;
+        margin: 0;
+    }
+
+    .header-stats {
+        display: flex;
+        gap: 2rem;
+    }
+
+    .header-stat {
+        text-align: center;
+    }
+
+    .header-stat-value {
+        display: block;
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--primary-400);
+    }
+
+    .header-stat-label {
+        font-size: 0.875rem;
+        opacity: 0.7;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: var(--radius-xl);
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        overflow-x: auto;
+    }
+
+    .filter-label {
+        font-weight: 600;
+        color: var(--gray-600);
+        white-space: nowrap;
+    }
+
+    .filter-group {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .filter-chip {
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-full);
+        background: white;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        white-space: nowrap;
+    }
+
+    .filter-chip:hover {
+        border-color: var(--primary-300);
+        background: var(--primary-50);
+    }
+
+    .filter-chip.active {
+        background: var(--primary-500);
+        color: white;
+        border-color: var(--primary-500);
+    }
+
+    /* Project Cards */
+    .project-card-browse {
+        background: white;
+        border-radius: var(--radius-xl);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--gray-100);
+        transition: all var(--transition-base);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .project-card-browse:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .project-card-img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: var(--radius-lg);
+        margin-bottom: 1rem;
+    }
+
+    .project-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .project-location {
+        font-size: 0.8rem;
+        color: var(--gray-500);
+    }
+
+    .project-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin: 0 0 0.75rem 0;
+        line-height: 1.3;
+    }
+
+    .project-description {
+        color: var(--gray-500);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin: 0 0 1rem 0;
+        flex-grow: 1;
+    }
+
+    .project-ngo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem;
+        background: var(--gray-50);
+        border-radius: var(--radius-md);
+        margin-bottom: 1rem;
+    }
+
+    .ngo-mini-avatar {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+        color: white;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .ngo-name {
+        font-weight: 500;
+        color: var(--gray-700);
+        font-size: 0.9rem;
+    }
+
+    .verified-tick {
+        background: var(--primary-100);
+        color: var(--primary-600);
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        margin-left: auto;
+    }
+
+    .project-funding-info {
+        margin-bottom: 1rem;
+    }
+
+    .funding-amounts {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+    }
+
+    .funding-amounts .label {
+        display: block;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--gray-400);
+    }
+
+    .funding-amounts .value {
+        font-weight: 700;
+        color: var(--gray-900);
+    }
+
+    .funding-need .value {
+        color: var(--primary-600);
+        font-size: 1.1rem;
+    }
+
+    .funding-progress {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .progress-bar {
+        flex: 1;
+        height: 6px;
+        background: var(--gray-100);
+        border-radius: var(--radius-full);
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-500), var(--primary-400));
+        border-radius: var(--radius-full);
+    }
+
+    .progress-text {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+        white-space: nowrap;
+    }
+
+    .project-btn {
+        width: 100%;
+        text-align: center;
+        margin-top: auto;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: var(--radius-xl);
+        border: 2px dashed var(--gray-200);
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state h3 {
+        font-size: 1.5rem;
+        color: var(--gray-900);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: var(--gray-500);
+    }
+
+    @media (max-width: 768px) {
+        .page-header-content {
+            flex-direction: column;
+            text-align: center;
+            gap: 1.5rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.75rem;
+        }
+
+        .filter-bar {
+            padding: 1rem;
+        }
+    }
+</style>
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const filterButtons = document.querySelectorAll('.filter-chip');
+        const projects = document.querySelectorAll('.project-card-browse');
+
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Update active state
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+
+                const filterValue = button.textContent.trim();
+
+                projects.forEach(project => {
+                    const categoryBadge = project.querySelector('.badge');
+                    const category = categoryBadge ? categoryBadge.textContent.trim() : '';
+
+                    if (filterValue === 'All Projects' || category === filterValue) {
+                        project.style.display = 'flex';
+                    } else {
+                        project.style.display = 'none';
+                    }
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}

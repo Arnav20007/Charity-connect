@@ -1,0 +1,481 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    /* Create Project Page */
+    .create-project-page {
+        background: linear-gradient(135deg, #f8fafc 0%, #ecfdf5 100%);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px rgba(5, 150, 105, 0.2);
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+    }
+
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .header-title {
+        flex: 1;
+    }
+
+    .header-title h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .header-title p {
+        opacity: 0.9;
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    .status-badge {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(5px);
+    }
+
+    /* Form Container */
+    .form-container {
+        background: white;
+        border-radius: 20px;
+        padding: 3rem;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+    }
+
+    /* Form Sections */
+    .form-section {
+        margin-bottom: 2.5rem;
+        padding-bottom: 2.5rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .form-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .section-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #059669, #10b981);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        box-shadow: 0 8px 20px rgba(5, 150, 105, 0.2);
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+    }
+
+    /* Form Grid */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-label span {
+        color: #dc2626;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        color: #1e293b;
+        background: #f8fafc;
+        /* Subtle tint for visibility */
+        transition: all 0.3s ease;
+        caret-color: #000000;
+        /* Force black cursor */
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #059669;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        caret-color: #000000;
+    }
+
+    select.form-control {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1rem;
+        padding-right: 2.5rem;
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+        line-height: 1.6;
+        font-family: inherit;
+    }
+
+    /* Budget Section */
+    .budget-section {
+        background: #f0fdf4;
+        border-radius: 16px;
+        padding: 2rem;
+        border: 1px solid #bbf7d0;
+        margin-bottom: 2rem;
+    }
+
+    .budget-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    .budget-input {
+        position: relative;
+    }
+
+    .budget-input span {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-weight: 700;
+        color: #059669;
+        font-size: 1.1rem;
+    }
+
+    .budget-input .form-control {
+        padding-left: 2.5rem;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .btn-submit {
+        flex: 2;
+        padding: 1rem;
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(5, 150, 105, 0.3);
+    }
+
+    .btn-cancel {
+        flex: 1;
+        padding: 1rem;
+        background: white;
+        color: #64748b;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .btn-cancel:hover {
+        border-color: #059669;
+        color: #059669;
+        background: #f0fdf4;
+    }
+
+    /* Tips Section */
+    .tips-section {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 16px;
+        padding: 2rem;
+        color: white;
+        margin-top: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .tips-icon {
+        font-size: 2rem;
+        opacity: 0.8;
+    }
+
+    .tips-content {
+        flex: 1;
+    }
+
+    .tips-content p {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: #cbd5e1;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+
+        .form-grid,
+        .budget-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .form-container {
+            padding: 2rem 1.5rem;
+        }
+
+        .tips-section {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+
+        .section-header {
+            flex-direction: column;
+            text-align: center;
+            gap: 0.75rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header {
+            padding: 1.5rem;
+        }
+
+        .header-icon {
+            width: 50px;
+            height: 50px;
+            font-size: 1.25rem;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+
+<div class="create-project-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-content">
+                <div class="header-icon">🚀</div>
+                <div class="header-title">
+                    <h1>Launch New Initiative</h1>
+                    <p>Connect with corporate CSR funding and create measurable impact</p>
+                </div>
+                <div class="status-badge">DRAFT</div>
+            </div>
+        </div>
+
+        <!-- Main Form -->
+        <div class="form-container">
+            <form method="POST" enctype="multipart/form-data">
+                <!-- Project Identity -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-icon">📋</div>
+                        <h2 class="section-title">Project Identity</h2>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label class="form-label">Project Title <span>*</span></label>
+                            <input type="text" name="title" class="form-control"
+                                placeholder="e.g., Digital Literacy Program for Rural Schools" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Impact Category <span>*</span></label>
+                            <select name="category" class="form-control" required>
+                                <option value="">Select Category</option>
+                                <option value="Education">📚 Education (SDG 4)</option>
+                                <option value="Healthcare">🏥 Healthcare (SDG 3)</option>
+                                <option value="Environment">🌱 Environment & Climate</option>
+                                <option value="Rural Development">🏘️ Rural Development</option>
+                                <option value="Women Empowerment">💪 Women Empowerment</option>
+                                <option value="Skill Development">🔧 Skill Development</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Budget & Location -->
+                <div class="budget-section">
+                    <div class="section-header">
+                        <div class="section-icon">💰</div>
+                        <h2 class="section-title" style="color: #065f46;">Budget & Location</h2>
+                    </div>
+
+                    <div class="budget-grid">
+                        <div class="form-group">
+                            <label class="form-label">Budget Requirement <span>*</span></label>
+                            <div class="budget-input">
+                                <span>₹</span>
+                                <input type="number" name="budget" class="form-control" placeholder="5,00,000"
+                                    min="1000" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Operational Zone <span>*</span></label>
+                            <input type="text" name="location" class="form-control"
+                                placeholder="e.g., Lucknow, Uttar Pradesh" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Description -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-icon">📝</div>
+                        <h2 class="section-title">Project Description</h2>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Detailed Description <span>*</span></label>
+                        <textarea name="description" class="form-control"
+                            placeholder="Describe your project goals, target beneficiaries, implementation plan, and expected outcomes..."
+                            required></textarea>
+                    </div>
+                </div>
+
+                <!-- Project Visuals -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-icon">📷</div>
+                        <h2 class="section-title">Project Banner</h2>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label">Upload Cover Image</label>
+                        <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.2s;"
+                            onclick="document.getElementById('project_image').click();"
+                            onmouseover="this.style.borderColor='#059669'; this.style.background='#f0fdf4';"
+                            onmouseout="this.style.borderColor='#cbd5e1'; this.style.background='#f8fafc';">
+                            <input type="file" name="image" id="project_image" class="form-control" accept="image/*"
+                                style="display: none;"
+                                onchange="document.getElementById('file-name').innerText = this.files[0].name">
+                            <i class="fas fa-cloud-upload-alt"
+                                style="font-size: 2rem; color: #64748b; margin-bottom: 0.5rem;"></i>
+                            <p style="margin: 0; font-weight: 600; color: #475569;">Click to upload image</p>
+                            <p id="file-name" style="margin-top: 0.5rem; color: #059669; font-size: 0.9rem;"></p>
+                            <p style="margin: 0; font-size: 0.8rem; color: #94a3b8;">Recommended: 1200x600px, Max 5MB
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button type="submit" class="btn-submit">
+                        <span>🚀</span> Launch Project
+                    </button>
+                    <a href="{{ url_for('ngo_dashboard') }}" class="btn-cancel">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="tips-section">
+            <div class="tips-icon">💡</div>
+            <div class="tips-content">
+                <p><strong>Pro Tip:</strong> Projects with clear milestones, measurable outcomes, and 80G certification
+                    receive 3x more corporate funding. Include specific impact metrics and beneficiary testimonials.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

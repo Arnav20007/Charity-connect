@@ -1,0 +1,736 @@
+{% extends "layout.html" %}
+
+{% block content %}
+{% set status = current_user.ngo_profile.verification_status if current_user.ngo_profile else 'Pending' %}
+<style>
+    /* NGO Dashboard Styles */
+    .dashboard-page {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding-bottom: 3rem;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .kpi-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: transform 0.2s;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 2rem;
+    }
+
+    /* Compact Project Cards - Side-by-Side Layout */
+    .initiative-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .project-card-enhanced {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        height: 120px;
+        /* Reduced from 180px */
+    }
+
+    .project-card-enhanced:hover {
+        border-color: #0d9488;
+        transform: translateY(-6px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-image-wrapper {
+        width: 160px;
+        /* Reduced from 240px */
+        flex-shrink: 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s;
+    }
+
+    .project-card-enhanced:hover .card-image {
+        transform: scale(1.05);
+    }
+
+    .card-badge {
+        position: absolute;
+        top: 0.5rem;
+        left: 0.5rem;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(4px);
+        color: #0f766e;
+        padding: 0.2rem 0.6rem;
+        border-radius: 99px;
+        font-size: 0.6rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .card-content {
+        padding: 0.75rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .card-title {
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0 0 0.5rem 0;
+        font-size: 1.1rem;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .card-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #64748b;
+        font-size: 0.8rem;
+        margin-bottom: 1.25rem;
+        font-weight: 500;
+    }
+
+    .funding-block {
+        margin-top: 0.25rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid #f1f5f9;
+        display: grid;
+        grid-template-columns: 1fr 100px;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .funding-main {
+        flex: 1;
+    }
+
+    .funding-stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 0.5rem;
+    }
+
+    .amount-raised {
+        font-size: 1.1rem;
+        font-weight: 900;
+        color: #0f172a;
+    }
+
+    .amount-goal {
+        font-size: 0.8rem;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    .progress-track {
+        height: 10px;
+        background: #f1f5f9;
+        border-radius: 99px;
+        overflow: hidden;
+        margin-bottom: 1.25rem;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981, #059669);
+        border-radius: 99px;
+        transition: width 1s ease-out;
+        position: relative;
+    }
+
+    .progress-fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, rgba(255, 255, 255, 0.2) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0.2) 75%, transparent 75%, transparent);
+        background-size: 20px 20px;
+        animation: stripe-move 1s linear infinite;
+        opacity: 0.5;
+    }
+
+    @keyframes stripe-move {
+        from {
+            background-position: 0 0;
+        }
+
+        to {
+            background-position: 40px 0;
+        }
+    }
+
+    .btn-card {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        padding: 0.85rem;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #dcfce7;
+        transition: all 0.2s;
+        gap: 0.5rem;
+    }
+
+    .btn-card:hover {
+        background: #059669;
+        color: white;
+        border-color: #059669;
+        box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.3);
+    }
+
+    /* Status-based styles */
+    .status-badge {
+        font-weight: 700;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .status-verified {
+        color: #6ee7b7;
+    }
+
+    .status-pending {
+        color: #fbbf24;
+    }
+
+    .status-rejected {
+        color: #f87171;
+    }
+
+    .verified-only {
+        opacity: 0.5;
+        pointer-events: none;
+        cursor: not-allowed;
+    }
+
+    .btn-launch {
+        background: white;
+        color: #0f766e;
+        font-weight: 800;
+        padding: 0.75rem 1.75rem;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        text-decoration: none;
+        transition: 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-launch:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .compliance-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        border: 1.5px solid transparent;
+        margin-bottom: 0.85rem;
+    }
+
+    .compliance-success {
+        background: #f0fdf4;
+        border-color: #dcfce7;
+        color: #166534;
+    }
+
+    .compliance-warning {
+        background: #fff7ed;
+        border-color: #ffedd5;
+        color: #9a3412;
+    }
+
+    .compliance-danger {
+        background: #fef2f2;
+        border-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    .badge-status {
+        color: white;
+        font-size: 0.65rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 99px;
+        font-weight: 900;
+    }
+
+    .bg-verified {
+        background: #059669;
+    }
+
+    .bg-missing {
+        background: #dc2626;
+    }
+
+    .bg-low {
+        background: #ea580c;
+    }
+
+    /* Tablet Responsiveness */
+    @media (max-width: 1024px) {
+        .kpi-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 640px) {
+        .kpi-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .initiative-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-page">
+    <!-- Top Premium Banner -->
+    <div
+        style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); padding: 3rem 0; color: white; position: relative; overflow: hidden; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.3);">
+        <div
+            style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 20% 50%, rgba(20, 184, 166, 0.2), transparent 50%);">
+        </div>
+        <div
+            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.05; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 20px 20px;">
+        </div>
+
+        <div class="container" style="position: relative; z-index: 2;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 1.5rem;">
+                    <div
+                        style="width: 80px; height: 80px; background: rgba(255,255,255,0.15); backdrop-filter: blur(12px); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; border: 1.5px solid rgba(255,255,255,0.3); box-shadow: 0 8px 16px rgba(0,0,0,0.1); overflow: hidden;">
+                        {% if current_user.ngo_profile and current_user.ngo_profile.logo_path %}
+                        <img src="/static/uploads/{{ current_user.ngo_profile.logo_path }}"
+                            style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                        🏛️
+                        {% endif %}
+                    </div>
+                    <div>
+                        <span
+                            style="background: rgba(255, 255, 255, 0.2); color: white; padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">NGO
+                            Command Center</span>
+
+                        {% if status == 'Verified' %}
+                        <span class="status-badge status-verified"><i class="fas fa-check-circle"></i> Verified
+                            Hub</span>
+                        {% elif status == 'Pending' %}
+                        <span class="status-badge status-pending"><i class="fas fa-clock"></i> Verification in
+                            Progress</span>
+                        {% else %}
+                        <span class="status-badge status-rejected"><i class="fas fa-times-circle"></i> Rejected</span>
+                        {% endif %}
+                        <h1
+                            style="font-weight: 900; font-size: 2.5rem; margin: 0; line-height: 1.2; letter-spacing: -0.02em;">
+                            {{ current_user.name }}</h1>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <a href="{{ url_for('ngo_profile') }}" class="btn"
+                        style="background: rgba(255,255,255,0.1); color: white; border: 1.5px solid rgba(255,255,255,0.3); padding: 0.75rem 1.5rem; border-radius: 12px; font-size: 0.9rem; font-weight: 700; text-decoration: none; backdrop-filter: blur(8px); transition: 0.3s;">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </a>
+                    <a href="{{ url_for('create_project') }}"
+                        class="btn btn-launch {% if status != 'Verified' %}verified-only{% endif %}">
+                        <i class="fas fa-plus-circle"></i> Launch Project
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="margin-top: 2.5rem;">
+        {% if status != 'Verified' %}
+        <div
+            style="background: #fffbeb; border: 1px solid #fde68a; padding: 1.5rem 2rem; border-radius: 20px; margin-bottom: 2rem; display: flex; align-items: center; gap: 1.5rem;">
+            <div style="font-size: 2rem;">🛡️</div>
+            <div>
+                <h4 style="margin: 0; color: #92400e; font-weight: 850;">
+                    {% if status == 'Pending' %} Verification in Progress {% else %} Application Rejected {% endif %}
+                </h4>
+                <p style="margin: 0.25rem 0 0 0; color: #92400e; font-size: 0.9rem; opacity: 0.8;">
+                    {% if status == 'Pending' %} Our compliance team is reviewing your documents. You'll be notified via
+                    email once approved. {% else %} Reason: {{ current_user.ngo_profile.rejection_reason if
+                    current_user.ngo_profile else 'N/A' }} {% endif %}
+                </p>
+            </div>
+            <a href="{{ url_for('ngo_onboarding') }}"
+                style="margin-left: auto; background: #92400e; color: white; padding: 0.6rem 1.25rem; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 0.85rem;">Update
+                Details</a>
+        </div>
+        {% endif %}
+
+        <!-- High-Level KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div
+                    style="background: #ecfdf5; color: #059669; width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                    📋</div>
+                <div>
+                    <div
+                        style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Active Projects</div>
+                    <div style="font-size: 1.6rem; font-weight: 900; color: #1e293b;">{{
+                        current_user.ngo_profile.projects|length if current_user.ngo_profile else 0 }}</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div
+                    style="background: #f0f9ff; color: #0284c7; width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                    💰</div>
+                <div>
+                    <div
+                        style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Total Funding</div>
+                    <div style="font-size: 1.6rem; font-weight: 900; color: #1e293b;">₹{{
+                        "{:,}".format(current_user.ngo_profile.projects|sum(attribute='raised')) if
+                        current_user.ngo_profile else 0 }}</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div
+                    style="background: #fef2f2; color: #dc2626; width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                    ❤️</div>
+                <div>
+                    <div
+                        style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Donor Base</div>
+                    <div style="font-size: 1.6rem; font-weight: 900; color: #1e293b;">1.2k+</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div
+                    style="background: #fff7ed; color: #ea580c; width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                    ⭐</div>
+                <div>
+                    <div
+                        style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Avg Rating</div>
+                    <div style="font-size: 1.6rem; font-weight: 900; color: #1e293b;">
+                        {% if current_user.ngo_profile and current_user.ngo_profile.ratings %}
+                        {% set total = current_user.ngo_profile.ratings|sum(attribute='rating') %}
+                        {% set count = current_user.ngo_profile.ratings|length %}
+                        {{ (total / count)|round(1) }}
+                        {% else %}
+                        4.8
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rating Feedback Section -->
+        <div
+            style="margin-bottom: 2.5rem; background: white; border-radius: 28px; padding: 2rem; border: 1px solid #e2e8f0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2
+                    style="font-weight: 900; color: #0f172a; font-size: 1.5rem; display: flex; align-items: center; gap: 0.75rem; margin: 0;">
+                    <span>🌟</span> Donor Ratings & Results Feedback
+                </h2>
+                <span style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Latest from your donors</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                {% if current_user.ngo_profile and current_user.ngo_profile.ratings %}
+                {% for rating in current_user.ngo_profile.ratings[-3:]|reverse %}
+                <div style="background: #f8fafc; padding: 1.5rem; border-radius: 20px; border: 1px solid #f1f5f9;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                        <div style="font-weight: 800; color: #1e293b;">{{ rating.user.name }}</div>
+                        <div style="color: #fbbf24;">
+                            {% for i in range(rating.rating) %}<i class="fas fa-star"></i>{% endfor %}
+                        </div>
+                    </div>
+                    <p
+                        style="font-size: 0.9rem; color: #475569; line-height: 1.6; font-style: italic; margin-bottom: 1rem;">
+                        "{{ rating.comment or 'No comment provided' }}"
+                    </p>
+                    <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 600;">
+                        {{ rating.created_at.strftime('%d %b %Y') }}
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <!-- Demo Feedback for new NGOs -->
+                <div style="background: #f8fafc; padding: 1.5rem; border-radius: 20px; border: 1px solid #f1f5f9;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                        <div style="font-weight: 800; color: #1e293b;">Priya Sharma</div>
+                        <div style="color: #fbbf24;"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    </div>
+                    <p
+                        style="font-size: 0.9rem; color: #475569; line-height: 1.6; font-style: italic; margin-bottom: 1rem;">
+                        "The results from the medical camp were visible. Very well organized and transparent reporting."
+                    </p>
+                    <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 600;">20 Jan 2024</div>
+                </div>
+                <div style="background: #f8fafc; padding: 1.5rem; border-radius: 20px; border: 1px solid #f1f5f9;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                        <div style="font-weight: 800; color: #1e293b;">Acme Corp (CSR Lead)</div>
+                        <div style="color: #fbbf24;"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    </div>
+                    <p
+                        style="font-size: 0.9rem; color: #475569; line-height: 1.6; font-style: italic; margin-bottom: 1rem;">
+                        "Excellent communication and impactful project execution. Highly recommend for CSR
+                        partnerships."
+                    </p>
+                    <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 600;">15 Jan 2024</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 1. Live Initiatives (Full Width) -->
+        <div style="margin-bottom: 2.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2
+                    style="font-weight: 900; color: #0f172a; font-size: 1.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                    <span>🚀</span> Live Initiatives
+                </h2>
+                <a href="#"
+                    style="color: #0d9488; font-weight: 800; text-decoration: none; font-size: 0.9rem; padding: 0.5rem 1rem; border-radius: 8px; background: #e2f2f1; transition: 0.2s;">View
+                    All →</a>
+            </div>
+
+            <div class="initiative-grid">
+                {% for project in current_user.ngo_profile.projects %}
+                <div class="project-card-enhanced">
+                    <div class="card-image-wrapper">
+                        <span class="card-badge"><i class="fas fa-circle" style="font-size: 6px; color: #0f766e;"></i>
+                            ACTIVE</span>
+                        <img src="{{ project.image }}" alt="{{ project.title }}" class="card-image">
+                    </div>
+                    <div class="card-content">
+                        <h4 class="card-title">{{ project.title }}</h4>
+                        <div class="card-meta">
+                            <span><i class="fas fa-tag"></i> {{ project.category }}</span>
+                            <span><i class="fas fa-map-marker-alt"></i> {{ project.location }}</span>
+                        </div>
+                        <div class="funding-block">
+                            <div class="funding-main">
+                                <div class="funding-stats">
+                                    {% set percentage = (project.raised / project.budget * 100)|int if project.budget >
+                                    0 else 0 %}
+                                    <div style="display: flex; align-items: baseline; gap: 0.5rem;">
+                                        <span class="amount-raised"
+                                            style="font-size: 1rem;">₹{{"{:,}".format(project.raised)}}</span>
+                                        <span class="amount-goal" style="font-size: 0.75rem;">of
+                                            ₹{{"{:,}".format(project.budget)}}</span>
+                                    </div>
+                                    <span style="font-weight: 800; color: #0d9488; font-size: 0.8rem;">{{ percentage
+                                        }}%</span>
+                                </div>
+                                <div class="progress-track" style="margin-bottom: 0;">
+                                    <div class="progress-fill" style="width: {{ percentage }}%;"></div>
+                                </div>
+                            </div>
+                            <a href="{{ url_for('project_detail', id=project.id) }}" class="btn-card"
+                                style="padding: 0.6rem; font-size: 0.8rem;">
+                                Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 2. Main Stats Grid (Split 2-Column) -->
+        <div class="main-grid">
+            <!-- Left Column: Financials -->
+            <div>
+                <div
+                    style="background: white; border-radius: 28px; padding: 2.5rem; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); height: 100%;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <h3
+                            style="font-weight: 900; color: #0f172a; font-size: 1.3rem; display: flex; align-items: center; gap: 0.75rem;">
+                            <span>💎</span> Recent Funding
+                        </h3>
+                        <button
+                            style="background: transparent; border: 1.5px solid #e2e8f0; padding: 0.5rem 1rem; border-radius: 10px; font-size: 0.8rem; font-weight: 800; color: #64748b; cursor: pointer; transition: 0.2s;">Export
+                            Ledger ↓</button>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        {% if current_user.ngo_profile %}
+                        {% for donation in donations %}
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-radius: 16px; background: #f8fafc; transition: all 0.2s;">
+                            <div style="display: flex; align-items: center; gap: 1.25rem;">
+                                <div
+                                    style="width: 48px; height: 48px; background: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: 1px solid #e2e8f0;">
+                                    {{ '🏢' if 'Corp' in donation.donor or 'Ltd' in donation.donor else '👤' }}
+                                </div>
+                                <div>
+                                    <div style="font-weight: 850; color: #1e293b; font-size: 1rem;">{{ donation.donor }}
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: #64748b; font-weight: 500;">Toward <strong>{{
+                                            donation.project[:35] }}{% if donation.project|length > 35 %}...{% endif
+                                            %}</strong></div>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 950; color: #059669; font-size: 1.1rem;">+ {{ donation.amount
+                                    }}</div>
+                                <div
+                                    style="font-size: 0.75rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">
+                                    {{ donation.date }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p style="text-align: center; color: #64748b;">Complete your profile to see funding records.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <!-- Compliance -->
+                <div
+                    style="background: white; border-radius: 28px; padding: 2rem; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);">
+                    <h3
+                        style="font-weight: 900; color: #1e293b; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; font-size: 1.2rem;">
+                        <span>🛡️</span> Compliance Check
+                    </h3>
+                    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+                        <div
+                            class="compliance-item {% if current_user.ngo_profile and current_user.ngo_profile.has_80g %}compliance-success{% else %}compliance-danger{% endif %}">
+                            <span style="font-size: 0.85rem; font-weight: 850;">80G Status</span>
+                            <span
+                                class="badge-status {% if current_user.ngo_profile and current_user.ngo_profile.has_80g %}bg-verified{% else %}bg-missing{% endif %}">
+                                {{ 'VERIFIED' if current_user.ngo_profile and current_user.ngo_profile.has_80g else
+                                'MISSING' }}
+                            </span>
+                        </div>
+                        <div
+                            class="compliance-item {% if current_user.ngo_profile and current_user.ngo_profile.has_csr1 %}compliance-success{% else %}compliance-danger{% endif %}">
+                            <span style="font-size: 0.85rem; font-weight: 850;">CSR-1 Status</span>
+                            <span
+                                class="badge-status {% if current_user.ngo_profile and current_user.ngo_profile.has_csr1 %}bg-verified{% else %}bg-missing{% endif %}">
+                                {{ 'CURRENT' if current_user.ngo_profile and current_user.ngo_profile.has_csr1 else
+                                'MISSING' }}
+                            </span>
+                        </div>
+                        {% set is_verified = current_user.ngo_profile and current_user.ngo_profile.verified %}
+                        <div
+                            class="compliance-item {% if is_verified %}compliance-success{% else %}compliance-warning{% endif %}">
+                            <span style="font-size: 0.85rem; font-weight: 850;">Trust Score</span>
+                            <span class="badge-status {% if is_verified %}bg-verified{% else %}bg-low{% endif %}">
+                                {{ 'OPTIMAL' if is_verified else 'LOW' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategic Partners -->
+                <div
+                    style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-radius: 28px; padding: 2rem; color: white; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.15);">
+                    <h3
+                        style="font-weight: 900; margin-bottom: 1.5rem; font-size: 1.2rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <span>🤝</span> Key Partners
+                    </h3>
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div
+                                style="width: 48px; height: 48px; background: rgba(255,255,255,0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 900; border: 1px solid rgba(255,255,255,0.15); font-size: 1.2rem;">
+                                A</div>
+                            <div>
+                                <div style="font-weight: 800; font-size: 1rem;">Acme Global Corp</div>
+                                <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 500;">Lead Tech Partner
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div
+                                style="width: 48px; height: 48px; background: rgba(255,255,255,0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 900; border: 1px solid rgba(255,255,255,0.15); font-size: 1.2rem;">
+                                T</div>
+                            <div>
+                                <div style="font-weight: 800; font-size: 1rem;">TechSolutions Ltd</div>
+                                <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 500;">Strategic Partner
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <p style="font-size: 0.8rem; color: #94a3b8; line-height: 1.5;">You have <strong>4
+                                pending</strong> CSR collaboration requests.</p>
+                        <a href="#"
+                            style="display: inline-block; margin-top: 1rem; color: #10b981; font-weight: 800; text-decoration: none; font-size: 0.85rem;">Review
+                            Requests →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

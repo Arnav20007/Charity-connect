@@ -1,0 +1,1106 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="donate-wizard-page" style="background: #f8fafc; min-height: 100vh; padding: 3rem 0 6rem;">
+    <div class="container" style="max-width: 800px;">
+
+        <!-- Wizard Header (Scaled) -->
+        <div style="text-align: center; margin-bottom: 2.5rem;">
+            <div
+                style="display: inline-block; background: #ecfdf5; color: #059669; padding: 0.4rem 1.25rem; border-radius: 99px; font-weight: 800; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1.5px; border: 1px solid #dcfce7; margin-bottom: 1rem;">
+                🌿 Social Impact Catalyst
+            </div>
+            <h1 id="wizard-title"
+                style="font-weight: 950; font-size: 2.2rem; color: #0f172a; margin: 0; letter-spacing: -0.5px;">
+                {% if selected_ngo %}Contribute to {{ selected_ngo }}{% else %}Support a Mission{% endif %}
+            </h1>
+            {% if selected_ngo %}
+            <a href="{{ url_for('general_donate') }}"
+                style="color: #64748b; font-size: 0.8rem; font-weight: 700; text-decoration: none; margin-top: 0.5rem; display: inline-block;">
+                Not the right organization? <span style="color: #059669;">Change Recipient</span>
+            </a>
+            {% endif %}
+            <p style="color: #64748b; font-weight: 500; font-size: 0.95rem; margin-top: 0.5rem;">100% of your
+                contribution reaches verified social partners.</p>
+        </div>
+
+        <div
+            style="background: white; border-radius: 28px; box-shadow: 0 30px 60px -12px rgba(5, 150, 105, 0.1); padding: 3rem; border: 1px solid rgba(0,0,0,0.02);">
+
+            <!-- Progress Stepper (Compact) -->
+            <div id="wizard-stepper"
+                style="display: {% if selected_ngo %}none{% else %}flex{% endif %}; justify-content: space-between; align-items: center; margin-bottom: 3rem; position: relative;">
+                <div
+                    style="position: absolute; top: 50%; left: 0; right: 0; height: 1.5px; background: #f1f5f9; z-index: 0;">
+                </div>
+                <div class="step active" id="step-1-indicator"
+                    style="background: #059669; color: white; border: 2.5px solid #059669; z-index: 1; padding: 0.4rem 1rem; border-radius: 99px; font-size: 0.75rem; font-weight: 800;">
+                    1. SELECTION</div>
+                <div class="step" id="step-2-indicator"
+                    style="background: white; color: #94a3b8; border: 1.5px solid #f1f5f9; z-index: 1; padding: 0.4rem 1rem; border-radius: 99px; font-size: 0.75rem; font-weight: 800; transition: 0.3s;">
+                    2. DETAILS</div>
+                <div class="step" id="step-3-indicator"
+                    style="background: white; color: #94a3b8; border: 1.5px solid #f1f5f9; z-index: 1; padding: 0.4rem 1rem; border-radius: 99px; font-size: 0.75rem; font-weight: 800; transition: 0.3s;">
+                    3. CONFIRMATION</div>
+                <div class="step" id="step-4-indicator"
+                    style="background: white; color: #94a3b8; border: 1.5px solid #f1f5f9; z-index: 1; padding: 0.4rem 1rem; border-radius: 99px; font-size: 0.75rem; font-weight: 800; transition: 0.3s;">
+                    4. COMPLETE</div>
+            </div>
+
+            {% if selected_ngo %}
+            <div
+                style="background: #f8fafc; border-radius: 20px; padding: 1.5rem; margin-bottom: 2rem; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 1.25rem;">
+                <div
+                    style="width: 50px; height: 50px; background: #059669; color: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                    🏢</div>
+                <div>
+                    <div style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase;">
+                        Official Beneficiary</div>
+                    <div style="font-size: 1.1rem; font-weight: 850; color: #1e293b;">{{ selected_ngo }}</div>
+                </div>
+                <div style="margin-left: auto;">
+                    <span
+                        style="background: #dcfce7; color: #166534; padding: 0.3rem 0.75rem; border-radius: 99px; font-size: 0.7rem; font-weight: 800;">✓
+                        VERIFIED PARTNER</span>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- STEP 1: Donation Selection -->
+            <div class="wizard-step active" id="step-1">
+                <!-- Type Selection (Grid) -->
+                <div id="type-selection-grid"
+                    style="display: {% if selected_ngo %}none{% else %}grid{% endif %}; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2.5rem;">
+                    <label class="type-card active" onclick="selectType('Money', event)"
+                        style="border: 2px solid #059669; background: #f0fdf4; border-radius: 16px; padding: 1.25rem; text-align: center; cursor: pointer; transition: 0.2s; position: relative; overflow: hidden;">
+                        <input type="radio" name="type" value="Money" checked style="display: none;">
+                        <span style="display: block; font-size: 1.75rem; margin-bottom: 0.4rem;">💰</span>
+                        <span
+                            style="display: block; font-weight: 800; color: #065f46; font-size: 0.8rem; text-transform: uppercase;">Money</span>
+                    </label>
+                    <label class="type-card" onclick="selectType('Clothes', event)"
+                        style="border: 2px solid #f1f5f9; background: #fdfdfd; border-radius: 16px; padding: 1.25rem; text-align: center; cursor: pointer; transition: 0.2s;">
+                        <input type="radio" name="type" value="Clothes" style="display: none;">
+                        <span style="display: block; font-size: 1.75rem; margin-bottom: 0.4rem;">👕</span>
+                        <span
+                            style="display: block; font-weight: 800; color: #64748b; font-size: 0.8rem; text-transform: uppercase;">Clothes</span>
+                    </label>
+                    <label class="type-card" onclick="selectType('Food', event)"
+                        style="border: 2px solid #f1f5f9; background: #fdfdfd; border-radius: 16px; padding: 1.25rem; text-align: center; cursor: pointer; transition: 0.2s;">
+                        <input type="radio" name="type" value="Food" style="display: none;">
+                        <span style="display: block; font-size: 1.75rem; margin-bottom: 0.4rem;">🍱</span>
+                        <span
+                            style="display: block; font-weight: 800; color: #64748b; font-size: 0.8rem; text-transform: uppercase;">Food</span>
+                    </label>
+                    <label class="type-card" onclick="selectType('Books', event)"
+                        style="border: 2px solid #f1f5f9; background: #fdfdfd; border-radius: 16px; padding: 1.25rem; text-align: center; cursor: pointer; transition: 0.2s;">
+                        <input type="radio" name="type" value="Books" style="display: none;">
+                        <span style="display: block; font-size: 1.75rem; margin-bottom: 0.4rem;">📚</span>
+                        <span
+                            style="display: block; font-weight: 800; color: #64748b; font-size: 0.8rem; text-transform: uppercase;">Books</span>
+                    </label>
+                </div>
+
+                <!-- Money Content -->
+                <div id="money-flow" style="display: block; animation: fadeIn 0.3s ease-out;">
+                    <div
+                        style="display: grid; grid-template-columns: {% if selected_ngo %}1fr{% else %}1fr 1fr{% endif %}; gap: 1.5rem; margin-bottom: 2.5rem;">
+                        <div class="form-group">
+                            <label
+                                style="font-weight: 800; color: #374151; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.5rem; display: block;">Amount
+                                (₹)</label>
+                            <div style="position: relative;">
+                                <span
+                                    style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-weight: 900; color: #059669;">₹</span>
+                                <input type="number" id="money-amount" class="form-control" placeholder="Enter amount"
+                                    style="padding: 0.85rem 1rem 0.85rem 2.25rem; border-radius: 12px; border: 2px solid #f1f5f9; background: #fdfdfd; font-weight: 800; color: #065f46; font-size: 1.1rem; width: 100%; box-sizing: border-box;">
+                            </div>
+                        </div>
+                        <div class="form-group" style="display: {% if selected_ngo %}none{% else %}block{% endif %};">
+                            <label
+                                style="font-weight: 800; color: #374151; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.5rem; display: block;">Select
+                                Primary NGO</label>
+                            <select id="money-ngo" class="form-control"
+                                style="padding: 0.85rem; border-radius: 12px; border: 2px solid #f1f5f9; background: #fdfdfd; font-weight: 700; color: #1e293b; width: 100%; appearance: none; cursor: pointer;">
+                                {% for ngo in ngos %}
+                                <option value="{{ ngo.name }}" {% if selected_ngo==ngo.name %}selected{% endif %}>{{
+                                    ngo.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="processMoneyDonation()"
+                        style="width: 100%; padding: 1.25rem; border-radius: 18px; font-weight: 950; background: #059669; border: none; box-shadow: 0 10px 15px -3px rgba(5, 150, 105, 0.4); text-transform: uppercase; letter-spacing: 1px; color: white;">
+                        ⚡ Continue to Donation
+                    </button>
+                    <div
+                        style="text-align: center; margin-top: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; color: #94a3b8; font-size: 0.75rem; font-weight: 600;">
+                        <span>🔐</span> PCI-DSS COMPLIANT ENCRYPTION ACTIVE
+                    </div>
+                </div>
+
+                <!-- Item Content (Hidden by default) -->
+                <div id="item-flow" style="display: none; animation: fadeIn 0.3s ease-out;">
+                    <div
+                        style="background: #f8fafc; border-radius: 20px; padding: 2rem; border: 1.5px dashed #e2e8f0; text-align: center; margin-bottom: 2rem;">
+                        <h4 style="font-weight: 800; color: #1e293b; margin-bottom: 0.5rem; font-size: 1.1rem;">📍
+                            Locate Hubs</h4>
+                        <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1.5rem;">We'll find the nearest
+                            verified partners accepting these items.</p>
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 1rem;">
+                            <button class="btn btn-outline" id="location-btn" onclick="detectLocation()"
+                                style="padding: 0.7rem 1.2rem; border-radius: 10px; font-weight: 800; font-size: 0.8rem; border: 2px solid #059669; color: #059669; background: white; cursor: pointer;">🎯
+                                USE MY GPS</button>
+                            <span style="font-size: 0.7rem; color: #cbd5e1; font-weight: 900;">OR</span>
+                            <input type="text" id="manual-location" class="form-control" placeholder="Search City/Area"
+                                style="padding: 0.7rem 1rem; border-radius: 10px; border: 2px solid #f1f5f9; background: white; width: 140px; font-size: 0.8rem;"
+                                oninput="mockManualSearch(event)">
+                        </div>
+                    </div>
+
+                    <div id="map-section" style="display: none;">
+                        <div id="donation-map"
+                            style="height: 220px; border-radius: 16px; border: 1.5px solid #e2e8f0; margin-bottom: 1.5rem; background: #f1f5f9;">
+                        </div>
+                        <div id="ngo-results">
+                            <h5
+                                style="font-weight: 800; color: #475569; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem;">
+                                Nearby Partners</h5>
+                            <div id="ngo-list-container" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: Money Details (Individual vs Company) -->
+            <div class="wizard-step" id="step-2-money" style="display: none; animation: fadeIn 0.3s ease-out;">
+                {% if current_user.is_authenticated and current_user.role == 'company' %}
+                <!-- If user is a company, show CSR flow directly -->
+                <h3
+                    style="font-weight: 900; color: #0f172a; margin-bottom: 2rem; text-align: center; font-size: 1.4rem;">
+                    Corporate Social Responsibility (CSR) Setup</h3>
+
+                <!-- CSR NGO Selection -->
+                <div style="margin-bottom: 2rem; display: {% if selected_ngo %}none{% else %}block{% endif %};">
+                    <h4
+                        style="font-weight: 800; color: #374151; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.5rem;">
+                        Select CSR-eligible NGO / Project</h4>
+                    <select id="csr-ngo" class="form-control" onchange="updateCSRNGO()"
+                        style="padding: 0.85rem; border-radius: 12px; border: 2px solid #f1f5f9; background: #fdfdfd; font-weight: 700; color: #1e293b; width: 100%; appearance: none; cursor: pointer; margin-bottom: 1rem;">
+                        <option value="">-- Select CSR-eligible NGO --</option>
+                        {% for ngo in ngos %}
+                        {% if ngo.csr_eligible %}
+                        <option value="{{ ngo.name }}" {% if selected_ngo==ngo.name %}selected{% endif %}>{{ ngo.name }}
+                            - CSR Eligible ✅</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+
+                    <!-- NGO Verification Badges -->
+                    <div id="ngo-badges" style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+                        <span
+                            style="background: #dcfce7; color: #166534; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.65rem; font-weight: 800;">✅
+                            CSR Eligible</span>
+                        <span
+                            style="background: #dbeafe; color: #1e40af; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.65rem; font-weight: 800;">📋
+                            80G Certified</span>
+                        <span
+                            style="background: #fef3c7; color: #92400e; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.65rem; font-weight: 800;">🏛️
+                            FCRA Compliant</span>
+                    </div>
+                </div>
+
+                <!-- CSR Amount & Purpose -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label
+                            style="font-weight: 800; color: #374151; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.5rem; display: block;">CSR
+                            Amount (₹)</label>
+                        <div style="position: relative;">
+                            <span
+                                style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-weight: 900; color: #059669;">₹</span>
+                            <input type="number" id="csr-amount" class="form-control" placeholder="Enter amount"
+                                style="padding: 0.85rem 1rem 0.85rem 2.25rem; border-radius: 12px; border: 2px solid #f1f5f9; background: #fdfdfd; font-weight: 800; color: #065f46; font-size: 1.1rem; width: 100%; box-sizing: border-box;"
+                                oninput="calculateCSRObligation()">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label
+                            style="font-weight: 800; color: #374151; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.5rem; display: block;">CSR
+                            Purpose</label>
+                        <select id="csr-purpose" class="form-control"
+                            style="padding: 0.85rem; border-radius: 12px; border: 2px solid #f1f5f9; background: #fdfdfd; font-weight: 700; color: #1e293b; width: 100%; appearance: none; cursor: pointer;">
+                            <option value="education">Education</option>
+                            <option value="health">Health</option>
+                            <option value="environment">Environment</option>
+                            <option value="poverty">Poverty Alleviation</option>
+                            <option value="rural">Rural Development</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Service Fee Calculation -->
+                <div
+                    style="background: #f8fafc; padding: 1.25rem; border-radius: 14px; border: 1px solid #e2e8f0; margin-bottom: 1.5rem;">
+                    <h4 style="font-weight: 800; color: #374151; margin: 0 0 0.5rem 0; font-size: 0.9rem;">💰 Platform
+                        Service Fee</h4>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span style="font-size: 0.8rem; color: #475569;">CSR Amount to NGO:</span>
+                        <strong style="font-size: 0.8rem; color: #059669;">100%</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="font-size: 0.8rem; color: #475569;">Platform Fee:</span>
+                        <strong style="font-size: 0.8rem; color: #475569;"
+                            id="service-fee-display">Calculating...</strong>
+                    </div>
+                    <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 0.5rem;">
+                        * Service fee starts at ₹5,000 for amounts up to ₹10L, scales with CSR amount
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="goToStep(1)"
+                        style="flex: 1; padding: 0.85rem; border-radius: 12px; font-weight: 700; border: 1.5px solid #f1f5f9; color: #94a3b8; cursor: pointer; background: white;">BACK</button>
+                    <button class="btn btn-primary" onclick="reviewCSRAllocation()"
+                        style="flex: 2; padding: 0.85rem; border-radius: 12px; font-weight: 800; background: #059669; border: none; color: white; cursor: pointer;">REVIEW
+                        CSR ALLOCATION</button>
+                </div>
+
+                {% else %}
+                <!-- If user is individual or not logged in, show individual donation flow -->
+                <h3
+                    style="font-weight: 900; color: #0f172a; margin-bottom: 2rem; text-align: center; font-size: 1.4rem;">
+                    Individual Donation Summary</h3>
+
+                <div
+                    style="background: #1e293b; color: white; border-radius: 20px; padding: 2rem; margin-bottom: 2.5rem;">
+                    <div
+                        style="display: flex; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
+                        <span style="color: #94a3b8; font-weight: 700; font-size: 0.8rem;">DONATION TYPE</span>
+                        <strong style="color: #6ee7b7; font-weight: 800;">Money</strong>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
+                        <span style="color: #94a3b8; font-weight: 700; font-size: 0.8rem;">AMOUNT</span>
+                        <strong style="color: white; font-weight: 800;" id="individual-amount-display">₹0</strong>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
+                        <span style="color: #94a3b8; font-weight: 700; font-size: 0.8rem;">BENEFICIARY</span>
+                        <strong style="color: white; font-weight: 800;" id="individual-ngo-display">-</strong>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; border-top: 2px solid rgba(255,255,255,0.1); padding-top: 1.25rem;">
+                        <span style="color: white; font-weight: 900; font-size: 0.95rem;">TOTAL TO PAY</span>
+                        <strong style="color: #34d399; font-weight: 950; font-size: 1.25rem;"
+                            id="individual-total-display">₹0</strong>
+                    </div>
+                </div>
+
+                <div
+                    style="background: #ecfdf5; padding: 1.25rem; border-radius: 14px; border: 1px solid #a7f3d0; margin-bottom: 1.5rem;">
+                    <h4 style="font-weight: 800; color: #065f46; margin: 0 0 0.5rem 0; font-size: 0.9rem;">📄 You will
+                        receive:</h4>
+                    <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.8rem; color: #065f46;">
+                        <li>80G Tax Exemption Certificate (Premium Quality)</li>
+                        <li>Digital Donation Receipt</li>
+                        <li>Impact Report within 24 hours</li>
+                        <li>Dashboard tracking access</li>
+                    </ul>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="goToStep(1)"
+                        style="flex: 1; padding: 0.85rem; border-radius: 12px; font-weight: 700; border: 1.5px solid #f1f5f9; color: #94a3b8; cursor: pointer; background: white;">BACK</button>
+                    <button class="btn btn-primary" onclick="processIndividualPayment()"
+                        style="flex: 2; padding: 0.85rem; border-radius: 12px; font-weight: 950; background: #059669; border: none; color: white; cursor: pointer; text-transform: uppercase;">⚡
+                        CONFIRM & PAY</button>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- STEP 2: Item Logistics -->
+            <div class="wizard-step" id="step-2-item" style="display: none; animation: fadeIn 0.3s ease-out;">
+                <h3
+                    style="font-weight: 900; color: #0f172a; margin-bottom: 2rem; text-align: center; font-size: 1.4rem;">
+                    Collection Method</h3>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 2.5rem;">
+                    <label class="logistics-card" onclick="selectLogistics('pickup', event)"
+                        style="border: 2px solid #f1f5f9; border-radius: 16px; padding: 1.5rem; display: flex; gap: 1rem; align-items: flex-start; cursor: pointer; transition: 0.2s;">
+                        <input type="radio" name="logistics" value="pickup" style="display: none;">
+                        <div style="font-size: 1.75rem;">🚚</div>
+                        <div>
+                            <h4 style="font-weight: 800; color: #1e293b; margin: 0 0 0.2rem 0; font-size: 1rem;">Pickup
+                            </h4>
+                            <p style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.5rem;">Verified riders.</p>
+                            <span id="pickup-fee-display"
+                                style="background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 0.65rem; font-weight: 800; color: #475569;">₹...</span>
+                        </div>
+                    </label>
+                    <label class="logistics-card" onclick="selectLogistics('drop', event)"
+                        style="border: 2px solid #f1f5f9; border-radius: 16px; padding: 1.5rem; display: flex; gap: 1rem; align-items: flex-start; cursor: pointer; transition: 0.2s;">
+                        <input type="radio" name="logistics" value="drop" style="display: none;">
+                        <div style="font-size: 1.75rem;">🚶</div>
+                        <div>
+                            <h4 style="font-weight: 800; color: #1e293b; margin: 0 0 0.2rem 0; font-size: 1rem;">
+                                Drop-off</h4>
+                            <p style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.5rem;">Visit the NGO.</p>
+                            <span
+                                style="background: #ecfdf5; color: #059669; padding: 2px 6px; border-radius: 5px; font-size: 0.65rem; font-weight: 800;">FREE</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Logistics Context Info -->
+                <div id="pickup-details"
+                    style="display: none; background: #f0f9ff; padding: 1.25rem; border-radius: 14px; border: 1px solid #bae6fd; font-size: 0.8rem; color: #0369a1; font-weight: 600; line-height: 1.5;">
+                    📍 Logistics fee covers fuel and verified rider handling. 100% of items reach the partner intact.
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 3rem;">
+                    <button class="btn btn-outline" onclick="goToStep(1)"
+                        style="flex: 1; padding: 0.85rem; border-radius: 12px; font-weight: 700; border: 1.5px solid #f1f5f9; color: #94a3b8; cursor: pointer; background: white;">BACK</button>
+                    <button class="btn btn-primary" onclick="goToStep(3)" id="btn-to-confirm" disabled
+                        style="flex: 2; padding: 0.85rem; border-radius: 12px; font-weight: 800; background: #059669; border: none; color: white; cursor: pointer;">CONTINUE
+                        TO REVIEW</button>
+                </div>
+            </div>
+
+            <!-- STEP 3: Item Summary -->
+            <div class="wizard-step" id="step-3-item" style="display: none; animation: fadeIn 0.3s ease-out;">
+                <h3
+                    style="font-weight: 900; color: #0f172a; margin-bottom: 2rem; text-align: center; font-size: 1.4rem;">
+                    Finalize Selection</h3>
+
+                <div
+                    style="background: #1e293b; color: white; border-radius: 20px; padding: 2rem; margin-bottom: 2.5rem;">
+                    <div
+                        style="display: flex; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
+                        <span style="color: #94a3b8; font-weight: 700; font-size: 0.8rem;">DONATION TYPE</span>
+                        <strong id="summary-type" style="color: #6ee7b7; font-weight: 800;">-</strong>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
+                        <span style="color: #94a3b8; font-weight: 700; font-size: 0.8rem;">MISSION PARTNER</span>
+                        <strong id="summary-ngo" style="color: white; font-weight: 800;">-</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;">
+                        <span style="color: #94a3b8; font-weight: 700; font-size: 0.8rem;">METHOD</span>
+                        <strong id="summary-method" style="color: white; font-weight: 800;">-</strong>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; border-top: 2px solid rgba(255,255,255,0.1); padding-top: 1.25rem;">
+                        <span style="color: white; font-weight: 900; font-size: 0.95rem;">TOTAL TO PAY</span>
+                        <strong id="summary-fee"
+                            style="color: #34d399; font-weight: 950; font-size: 1.25rem;">₹0</strong>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="goToStep('2-item')"
+                        style="flex: 1; padding: 0.85rem; border-radius: 12px; font-weight: 700; border: 1.5px solid #f1f5f9; color: #94a3b8; cursor: pointer; background: white;">REVISE</button>
+                    <button class="btn btn-primary" onclick="finalizeDonation()" id="btn-pay"
+                        style="flex: 2; padding: 0.85rem; border-radius: 12px; font-weight: 950; background: #059669; border: none; color: white; cursor: pointer; text-transform: uppercase;">⚡
+                        CONFIRM & SCHEDULE</button>
+                </div>
+            </div>
+
+            <!-- STEP 4: CSR Review -->
+            <div class="wizard-step" id="step-3-csr-review" style="display: none; animation: fadeIn 0.3s ease-out;">
+                <h3
+                    style="font-weight: 900; color: #0f172a; margin-bottom: 2rem; text-align: center; font-size: 1.4rem;">
+                    Review CSR Allocation</h3>
+
+                <div
+                    style="background: #1e293b; color: white; border-radius: 20px; padding: 2rem; margin-bottom: 2.5rem;">
+                    <div
+                        style="display: flex; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
+                        <span style="color: #94a3b8; font-weight: 700; font-size: 0.8rem;">CSR NGO</span>
+                        <strong style="color: white; font-weight: 800;" id="review-ngo">-</strong>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
+                        <span style="color: #94a3b8; font-weight: 700; font-size: 0.8rem;">CSR AMOUNT</span>
+                        <strong style="color: white; font-weight: 800;" id="review-amount">₹0</strong>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
+                        <span style="color: #94a3b8; font-weight: 700; font-size: 0.8rem;">PURPOSE</span>
+                        <strong style="color: white; font-weight: 800;" id="review-purpose">-</strong>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
+                        <span style="color: #94a3b8; font-weight: 700; font-size: 0.8rem;">SERVICE FEE</span>
+                        <strong style="color: white; font-weight: 800;" id="review-service-fee">₹0</strong>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; border-top: 2px solid rgba(255,255,255,0.1); padding-top: 1.25rem;">
+                        <span style="color: white; font-weight: 900; font-size: 0.95rem;">TOTAL TO PAY</span>
+                        <strong style="color: #34d399; font-weight: 950; font-size: 1.25rem;"
+                            id="review-total">₹0</strong>
+                    </div>
+                </div>
+
+                <div
+                    style="background: #fef3c7; padding: 1.25rem; border-radius: 14px; border: 1px solid #fde68a; margin-bottom: 1.5rem;">
+                    <h4 style="font-weight: 800; color: #92400e; margin: 0 0 0.5rem 0; font-size: 0.9rem;">📄 CSR Report
+                        Pipeline</h4>
+                    <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.8rem; color: #92400e;">
+                        <li>CSR Report Status: <strong>"In Progress"</strong></li>
+                        <li>Report generated in <strong>24–48 hours</strong></li>
+                        <li>Documents available in dashboard</li>
+                        <li>End feeling: <em>"My CSR is compliant, tracked, and audit-ready."</em></li>
+                    </ul>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="goToStep('2-money')"
+                        style="flex: 1; padding: 0.85rem; border-radius: 12px; font-weight: 700; border: 1.5px solid #f1f5f9; color: #94a3b8; cursor: pointer; background: white;">BACK</button>
+                    <button class="btn btn-primary" onclick="confirmCSRAllocation()"
+                        style="flex: 2; padding: 0.85rem; border-radius: 12px; font-weight: 950; background: #059669; border: none; color: white; cursor: pointer; text-transform: uppercase;">✅
+                        CONFIRM CSR ALLOCATION</button>
+                </div>
+            </div>
+
+            <!-- STEP 4: Individual Success -->
+            <div class="wizard-step" id="step-4-individual-success"
+                style="display: none; text-align: center; animation: slideUp 0.5s ease-out;">
+                <div style="margin-bottom: 2rem;">
+                    <div
+                        style="width: 70px; height: 70px; background: #ecfdf5; color: #059669; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.5rem; border: 3px solid #10b981;">
+                        ✓</div>
+                    <h2 style="font-weight: 950; color: #064e3b; margin-bottom: 0.5rem; font-size: 1.75rem;">Donation
+                        Successful!</h2>
+                    <p style="color: #64748b; font-weight: 500; font-size: 0.9rem;">Thank you for your generosity. Your
+                        80G certificate is ready.</p>
+                </div>
+
+                <div id="certificate-view"
+                    style="background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%); border: 4px double #10b981; padding: 2rem; border-radius: 12px; margin-bottom: 2rem; position: relative; overflow: hidden; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.1);">
+                    <div style="text-align: center; font-family: 'Georgia', serif;">
+                        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo"
+                            style="height: 50px; margin-bottom: 1rem;">
+                        <div
+                            style="font-size: 0.85rem; color: #059669; font-weight: 900; letter-spacing: 3px; margin-bottom: 0.5rem; text-transform: uppercase;">
+                            CHARITY CONNECT
+                        </div>
+                        <div
+                            style="font-size: 0.65rem; color: #059669; font-weight: 700; letter-spacing: 2px; margin-bottom: 1rem; text-transform: uppercase;">
+                            CERTIFICATE OF DONATION
+                        </div>
+                        <div
+                            style="border-top: 2px solid #10b981; border-bottom: 2px solid #10b981; padding: 1rem 0; margin: 1rem 0;">
+                            <p style="font-size: 0.7rem; color: #64748b; margin: 0.25rem 0;">OFFICIAL DOCUMENT ID:</p>
+                            <p style="font-size: 0.9rem; color: #1e293b; font-weight: 900; margin: 0.5rem 0; letter-spacing: 1px;"
+                                id="ind-cert-ref">CC-80G-XXXXXX</p>
+                            <p style="font-size: 0.8rem; color: #475569; margin: 1rem 0;">This certifies that</p>
+                            <h3 style="font-size: 1.2rem; color: #065f46; margin: 0.5rem 0; font-weight: 900;">
+                                INDIVIDUAL DONOR</h3>
+                            <p style="font-size: 0.8rem; color: #475569; margin: 0.5rem 0;">has generously contributed
+                                to</p>
+                            <h4 style="font-size: 1rem; color: #059669; margin: 0.5rem 0; font-weight: 900;"
+                                id="ind-cert-ngo">NGO PARTNER</h4>
+                            <p style="font-size: 0.8rem; color: #475569; margin: 1rem 0;">for creating lasting social
+                                impact</p>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #64748b;">
+                            <div>DATE: <span style="font-weight: 700;" id="ind-cert-date">-</span></div>
+                            <div>AMOUNT: <span style="font-weight: 700;" id="ind-cert-amount">-</span></div>
+                        </div>
+                        <div style="margin-top: 1rem; font-size: 0.6rem; color: #94a3b8;">
+                            Valid for Income Tax Exemption under Section 80G
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="window.print()"
+                        style="flex: 1; padding: 0.75rem; border-radius: 12px; font-weight: 800; border: 1.5px solid #e2e8f0; cursor: pointer; font-size: 0.8rem; background: white;">🖨️
+                        PRINT CERTIFICATE</button>
+                    <a href="{{ url_for('individual_dashboard') }}" class="btn btn-primary"
+                        style="flex: 1.5; padding: 0.75rem; border-radius: 12px; font-weight: 900; background: #1e293b; color: white; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">GO
+                        TO DASHBOARD</a>
+                </div>
+            </div>
+
+            <!-- STEP 4: Item Success -->
+            <div class="wizard-step" id="step-4-item-success"
+                style="display: none; text-align: center; animation: slideUp 0.5s ease-out;">
+                <div style="margin-bottom: 2rem;">
+                    <div
+                        style="width: 70px; height: 70px; background: #ecfdf5; color: #059669; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.5rem; border: 3px solid #10b981;">
+                        ✓</div>
+                    <h2 style="font-weight: 950; color: #064e3b; margin-bottom: 0.5rem; font-size: 1.75rem;">Mission
+                        Received!</h2>
+                    <p style="color: #64748b; font-weight: 500; font-size: 0.9rem;">Thank you for your generosity. A
+                        tracking link is active.</p>
+                </div>
+
+                <div id="certificate-view"
+                    style="background: white; border: 4px double #10b981; padding: 1.75rem; border-radius: 10px; margin-bottom: 2rem; position: relative; overflow: hidden;">
+                    <div style="font-family: 'JetBrains Mono', monospace; text-align: center;">
+                        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo"
+                            style="height: 40px; margin-bottom: 0.5rem;">
+                        <div
+                            style="font-size: 0.75rem; color: #10b981; font-weight: 900; letter-spacing: 2px; margin-bottom: 0.5rem;">
+                            CHARITY CONNECT</div>
+                        <div
+                            style="font-size: 0.6rem; color: #10b981; font-weight: 700; letter-spacing: 1px; margin-bottom: 1rem;">
+                            ACKNOWLEDGEMENT</div>
+                        <p style="font-size: 0.6rem; color: #94a3b8; margin-bottom: 0.5rem;">OFFICIAL DOCUMENT ID: <span
+                                id="item-cert-ref" style="color: #1e293b; font-weight: 800;">-</span></p>
+                        <p style="font-size: 0.8rem; margin: 0.5rem 0;">Gratefully Hubbed to:</p>
+                        <h4 id="item-cert-ngo"
+                            style="font-size: 1rem; color: #065f46; margin: 0.3rem 0; font-weight: 900;">
+                            NGO PARTNER</h4>
+                        <div style="font-size: 0.75rem; color: #64748b; margin-top: 1rem;">DATE: <span
+                                id="item-cert-date" style="font-weight: 700;">-</span></div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="window.print()"
+                        style="flex: 1; padding: 0.75rem; border-radius: 12px; font-weight: 800; border: 1.5px solid #e2e8f0; cursor: pointer; font-size: 0.8rem; background: white;">🖨️
+                        PRINT</button>
+                    <a href="{{ url_for('individual_dashboard') }}" class="btn btn-primary"
+                        style="flex: 1.5; padding: 0.75rem; border-radius: 12px; font-weight: 900; background: #1e293b; color: white; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">GO
+                        TO DASHBOARD</a>
+                </div>
+            </div>
+
+            <!-- STEP 4: CSR Success -->
+            <div class="wizard-step" id="step-4-csr-success"
+                style="display: none; text-align: center; animation: slideUp 0.5s ease-out;">
+                <div style="margin-bottom: 2rem;">
+                    <div
+                        style="width: 70px; height: 70px; background: #fef3c7; color: #d97706; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.5rem; border: 3px solid #f59e0b;">
+                        ✅</div>
+                    <h2 style="font-weight: 950; color: #92400e; margin-bottom: 0.5rem; font-size: 1.75rem;">CSR
+                        Allocation Confirmed!</h2>
+                    <p style="color: #64748b; font-weight: 500; font-size: 0.9rem;">Your CSR is compliant, tracked, and
+                        audit-ready.</p>
+                </div>
+
+                <div
+                    style="background: white; border: 3px solid #fde68a; padding: 1.75rem; border-radius: 12px; margin-bottom: 2rem;">
+                    <div style="text-align: center;">
+                        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo"
+                            style="height: 40px; margin-bottom: 0.5rem;">
+                        <div
+                            style="font-size: 0.75rem; color: #d97706; font-weight: 900; letter-spacing: 2px; margin-bottom: 0.5rem; text-transform: uppercase;">
+                            CHARITY CONNECT
+                        </div>
+                        <div
+                            style="font-size: 0.6rem; color: #d97706; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 1rem; text-transform: uppercase;">
+                            CSR ALLOCATION RECEIPT
+                        </div>
+                        <p style="font-size: 0.6rem; color: #94a3b8; margin-bottom: 0.5rem;">REFERENCE ID:</p>
+                        <p style="font-size: 1rem; color: #1e293b; font-weight: 900; margin: 0.5rem 0; letter-spacing: 1px;"
+                            id="csr-ref">CSR-CC-XXXXXX</p>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;">
+                            <div style="text-align: left;">
+                                <p style="font-size: 0.7rem; color: #64748b; margin: 0.25rem 0;">NGO:</p>
+                                <p style="font-size: 0.8rem; color: #1e293b; font-weight: 700;" id="csr-success-ngo">-
+                                </p>
+                            </div>
+                            <div style="text-align: right;">
+                                <p style="font-size: 0.7rem; color: #64748b; margin: 0.25rem 0;">AMOUNT:</p>
+                                <p style="font-size: 0.8rem; color: #059669; font-weight: 700;" id="csr-success-amount">
+                                    -</p>
+                            </div>
+                        </div>
+
+                        <div style="background: #fef3c7; padding: 0.75rem; border-radius: 8px; margin-top: 1rem;">
+                            <p style="font-size: 0.7rem; color: #92400e; font-weight: 700; margin: 0;">
+                                📄 CSR Report Status: <span style="color: #059669;">"In Progress"</span>
+                            </p>
+                            <p style="font-size: 0.65rem; color: #92400e; margin: 0.25rem 0 0 0;">
+                                Report will be generated in 24–48 hours
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="window.print()"
+                        style="flex: 1; padding: 0.75rem; border-radius: 12px; font-weight: 800; border: 1.5px solid #e2e8f0; cursor: pointer; font-size: 0.8rem; background: white;">🖨️
+                        PRINT RECEIPT</button>
+                    <a href="{{ url_for('company_dashboard') }}" class="btn btn-primary"
+                        style="flex: 1.5; padding: 0.75rem; border-radius: 12px; font-weight: 900; background: #1e40af; color: white; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">VIEW
+                        CSR DASHBOARD</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentStep = 1;
+    let selectedType = 'Money';
+    let selectedUserType = null;
+    let userPos = { lat: 26.8467, lng: 80.9462 };
+    let selectedNGO = null;
+    let selectedCSRNGO = null;
+    let selectedLogistics = null;
+    let leafletMap = null;
+    let markers = [];
+
+    // Injected from Flask - with CSR eligibility data
+    const ngosData = {{ ngos| tojson }};
+    const isCompanyUser = {% if current_user.is_authenticated and current_user.role == 'company' %}true{% else %} false{% endif %};
+
+    // Initialize - set default NGO
+    window.addEventListener('DOMContentLoaded', (event) => {
+        if (ngosData && ngosData.length > 0) {
+            const preselectedName = "{{ selected_ngo|safe }}";
+            const found = ngosData.find(n => n.name === preselectedName);
+            if (found) {
+                selectedNGO = found;
+                document.getElementById('money-ngo').value = found.name;
+
+                // Focus amount if direct
+                setTimeout(() => {
+                    const amountInput = document.getElementById('money-amount');
+                    if (amountInput) amountInput.focus();
+                }, 500);
+            } else {
+                selectedNGO = ngosData[0];
+            }
+        }
+    });
+
+    function selectType(type, event) {
+        selectedType = type;
+        document.querySelectorAll('.type-card').forEach(c => {
+            c.classList.remove('active');
+            c.style.borderColor = '#f1f5f9';
+            c.style.background = '#fdfdfd';
+            c.querySelector('span:last-child').style.color = '#64748b';
+        });
+
+        const target = event.currentTarget;
+        target.classList.add('active');
+        target.style.borderColor = '#059669';
+        target.style.background = '#f0fdf4';
+        target.querySelector('span:last-child').style.color = '#065f46';
+
+        const isMoney = type === 'Money';
+        document.getElementById('money-flow').style.display = isMoney ? 'block' : 'none';
+        document.getElementById('item-flow').style.display = isMoney ? 'none' : 'block';
+    }
+
+    function processMoneyDonation() {
+        const amount = document.getElementById('money-amount').value;
+        const ngoSelect = document.getElementById('money-ngo');
+        const ngoName = ngoSelect.value;
+
+        if (!amount || amount <= 0) {
+            alert("Please enter a valid donation amount.");
+            return;
+        }
+
+        // Store the selected NGO
+        selectedNGO = ngosData.find(n => n.name === ngoName);
+
+        // Go to appropriate step based on user type
+        if (isCompanyUser) {
+            // For company users, go to CSR flow
+            goToStep('2-money');
+        } else {
+            // For individual users, update display and go to individual confirmation
+            document.getElementById('individual-amount-display').textContent = '₹' + amount;
+            document.getElementById('individual-ngo-display').textContent = selectedNGO.name;
+            document.getElementById('individual-total-display').textContent = '₹' + amount;
+            goToStep('2-money');
+        }
+    }
+
+    function calculateServiceFee(amount) {
+        // Service fee calculation logic
+        // Starts at ₹5,000 for amounts up to ₹10L, scales up
+        let fee = 0;
+
+        if (amount <= 100000) { // Up to 1L
+            fee = 1000;
+        } else if (amount <= 500000) { // Up to 5L
+            fee = 2500;
+        } else if (amount <= 1000000) { // Up to 10L
+            fee = 5000;
+        } else if (amount <= 5000000) { // Up to 50L
+            fee = 10000;
+        } else if (amount <= 10000000) { // Up to 1Cr
+            fee = 25000;
+        } else { // Above 1Cr
+            fee = Math.min(50000, Math.floor(amount * 0.001)); // Max ₹50,000 or 0.1%
+        }
+
+        return fee;
+    }
+
+    function calculateCSRObligation() {
+        const amount = parseFloat(document.getElementById('csr-amount').value) || 0;
+
+        // Calculate service fee
+        const serviceFee = calculateServiceFee(amount);
+        document.getElementById('service-fee-display').textContent = '₹' + serviceFee.toLocaleString('en-IN');
+
+        // Remove the obligation warning section as per requirements
+    }
+
+    function updateCSRNGO() {
+        const select = document.getElementById('csr-ngo');
+        const selectedValue = select.value;
+
+        if (!selectedValue) {
+            selectedCSRNGO = null;
+            return;
+        }
+
+        // Get just the NGO name (remove the " - CSR Eligible ✅" part)
+        const ngoName = selectedValue.split(' - ')[0];
+
+        selectedCSRNGO = ngosData.find(n => n.name === ngoName);
+    }
+
+    function reviewCSRAllocation() {
+        const amount = document.getElementById('csr-amount').value;
+        const purpose = document.getElementById('csr-purpose').value;
+        const ngoSelect = document.getElementById('csr-ngo');
+
+        if (!ngoSelect.value) {
+            alert("Please select a CSR-eligible NGO.");
+            return;
+        }
+
+        if (!amount || amount <= 0) {
+            alert("Please enter a valid CSR amount.");
+            return;
+        }
+
+        const ngoName = ngoSelect.options[ngoSelect.selectedIndex].text;
+        const serviceFee = calculateServiceFee(parseFloat(amount));
+        const total = parseFloat(amount) + serviceFee;
+
+        document.getElementById('review-ngo').textContent = ngoName;
+        document.getElementById('review-amount').textContent = '₹' + amount;
+        document.getElementById('review-purpose').textContent = purpose.charAt(0).toUpperCase() + purpose.slice(1);
+        document.getElementById('review-service-fee').textContent = '₹' + serviceFee.toLocaleString('en-IN');
+        document.getElementById('review-total').textContent = '₹' + total.toLocaleString('en-IN');
+
+        goToStep('3-csr-review');
+    }
+
+    function confirmCSRAllocation() {
+        // Generate reference ID
+        const refId = 'CSR-CC-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+        const amount = document.getElementById('csr-amount').value;
+        const ngoSelect = document.getElementById('csr-ngo');
+        const ngoName = ngoSelect.options[ngoSelect.selectedIndex].text.split(' - ')[0];
+
+        // Update success page
+        document.getElementById('csr-ref').textContent = refId;
+        document.getElementById('csr-success-ngo').textContent = ngoName;
+        document.getElementById('csr-success-amount').textContent = '₹' + amount;
+
+        goToStep('4-csr-success');
+    }
+
+    async function processIndividualPayment() {
+        const amount = document.getElementById('money-amount').value;
+        const refId = 'CC-80G-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+        const date = new Date().toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+
+        // Save to DB via API
+        try {
+            const response = await fetch('/api/donate/individual', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    amount: amount,
+                    ngo_name: selectedNGO.name,
+                    project_id: "{{ project_id|safe }}" || null,
+                    type: 'Money',
+                    city: selectedNGO.area
+                })
+            });
+            const resData = await response.json();
+            if (!resData.success) {
+                alert("Error saving donation: " + resData.error);
+                return;
+            }
+        } catch (err) {
+            console.error(err);
+        }
+
+        document.getElementById('ind-cert-ref').textContent = refId;
+        document.getElementById('ind-cert-ngo').textContent = selectedNGO.name;
+        document.getElementById('ind-cert-date').textContent = date;
+        document.getElementById('ind-cert-amount').textContent = '₹' + amount;
+
+        goToStep('4-individual-success');
+    }
+
+    // ITEM DONATION FUNCTIONS
+    function detectLocation() {
+        const btn = document.getElementById('location-btn');
+        btn.innerText = "PINGING...";
+
+        if (!navigator.geolocation) {
+            alert("Geolocation not supported");
+            btn.innerText = "🎯 USE MY GPS";
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(position => {
+            userPos = { lat: position.coords.latitude, lng: position.coords.longitude };
+            btn.innerText = "📍 SYNCED";
+            initMap();
+        }, () => {
+            alert("GPS access denied. Using Regional Default.");
+            initMap();
+        });
+    }
+
+    function initMap() {
+        document.getElementById('map-section').style.display = 'block';
+        if (leafletMap) leafletMap.remove();
+
+        leafletMap = L.map('donation-map', { zoomControl: false }).setView([userPos.lat, userPos.lng], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(leafletMap);
+        L.marker([userPos.lat, userPos.lng]).addTo(leafletMap);
+        sortAndShowNGOs();
+    }
+
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function sortAndShowNGOs() {
+        const listContainer = document.getElementById('ngo-list-container');
+        listContainer.innerHTML = "";
+        markers.forEach(m => leafletMap.removeLayer(m));
+        markers = [];
+
+        const ngosWithDist = ngosData.map(ngo => ({
+            ...ngo,
+            dist: calculateDistance(userPos.lat, userPos.lng, ngo.lat, ngo.lng)
+        })).sort((a, b) => a.dist - b.dist);
+
+        ngosWithDist.forEach(ngo => {
+            const marker = L.marker([ngo.lat, ngo.lng]).addTo(leafletMap);
+            markers.push(marker);
+
+            const card = document.createElement('div');
+            card.style = "display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border: 1.5px solid #f1f5f9; border-radius: 12px; cursor: pointer; transition: 0.2s; background: white;";
+            card.className = "ngo-choice-card";
+            card.onclick = () => {
+                selectedNGO = ngo;
+                document.querySelectorAll('.ngo-choice-card').forEach(n => n.style.borderColor = '#f1f5f9');
+                card.style.borderColor = '#059669';
+                card.style.background = '#f0fdf4';
+                goToStep('2-item');
+            };
+            const stars = Array(5).fill(0).map((_, i) =>
+                `<i class="${i < Math.floor(ngo.rating) ? 'fas' : 'far'} fa-star" style="color: #fbbf24; font-size: 0.65rem;"></i>`
+            ).join('');
+
+            card.innerHTML = `
+                <div>
+                    <strong style="font-size: 0.85rem; color: #1e293b;">${ngo.name}</strong>
+                    <div style="display: flex; align-items: center; gap: 4px; margin: 2px 0;">
+                        ${stars}
+                        <span style="font-size: 0.65rem; color: #94a3b8;">(${ngo.rating.toFixed(1)})</span>
+                    </div>
+                    <div style="font-size: 0.7rem; color: #94a3b8; font-weight: 600;">${ngo.area}</div>
+                </div>
+                <div style="background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 0.65rem; font-weight: 800; color: #475569;">${ngo.dist.toFixed(1)}KM</div>
+            `;
+            listContainer.appendChild(card);
+        });
+    }
+
+    function selectLogistics(method, event) {
+        selectedLogistics = method;
+        document.querySelectorAll('.logistics-card').forEach(c => {
+            c.style.borderColor = '#f1f5f9';
+            c.style.background = 'white';
+        });
+        const target = event.currentTarget;
+        target.style.borderColor = '#059669';
+        target.style.background = '#f0fdf4';
+
+        document.getElementById('pickup-details').style.display = method === 'pickup' ? 'block' : 'none';
+        document.getElementById('btn-to-confirm').disabled = false;
+
+        if (method === 'pickup' && selectedNGO) {
+            const fee = Math.floor(49 + (selectedNGO.dist * 10));
+            document.getElementById('pickup-fee-display').innerText = "₹" + Math.min(fee, 250);
+        }
+    }
+
+    function goToStep(stepNumber) {
+        console.log('Going to step:', stepNumber);
+
+        // Hide all steps first
+        document.querySelectorAll('.wizard-step').forEach(s => {
+            s.style.display = 'none';
+        });
+
+        // Show the requested step
+        let stepId = 'step-' + stepNumber;
+
+        if (stepNumber === 1) {
+            stepId = 'step-1';
+        } else if (stepNumber === 2) {
+            // Determine which step 2 to show based on donation type
+            if (selectedType === 'Money') {
+                stepId = 'step-2-money';
+            } else {
+                stepId = 'step-2-item';
+            }
+        } else if (stepNumber === 3) {
+            if (selectedType === 'Money') {
+                stepId = 'step-3-csr-review';
+            } else {
+                stepId = 'step-3-item';
+                updateItemSummary();
+            }
+        } else if (stepNumber === '2-item') {
+            stepId = 'step-2-item';
+        } else if (stepNumber === '2-money') {
+            stepId = 'step-2-money';
+        } else if (stepNumber === '3-item') {
+            stepId = 'step-3-item';
+            updateItemSummary();
+        } else if (stepNumber === '3-csr-review') {
+            stepId = 'step-3-csr-review';
+        } else if (stepNumber === '4-individual-success') {
+            stepId = 'step-4-individual-success';
+        } else if (stepNumber === '4-item-success') {
+            stepId = 'step-4-item-success';
+        } else if (stepNumber === '4-csr-success') {
+            stepId = 'step-4-csr-success';
+        }
+
+        const stepElement = document.getElementById(stepId);
+        if (stepElement) {
+            stepElement.style.display = 'block';
+            stepElement.style.animation = 'fadeIn 0.3s ease-out';
+        }
+
+        // Update stepper indicators
+        let stepNum = typeof stepNumber === 'number' ? stepNumber : 2;
+        document.querySelectorAll('.step').forEach((s, idx) => {
+            if (idx < stepNum) {
+                s.style.background = '#059669';
+                s.style.color = 'white';
+                s.style.borderColor = '#059669';
+            } else {
+                s.style.background = 'white';
+                s.style.color = '#94a3b8';
+                s.style.borderColor = '#f1f5f9';
+            }
+        });
+
+        currentStep = stepNum;
+    }
+
+    function updateItemSummary() {
+        document.getElementById('summary-type').innerText = selectedType;
+        document.getElementById('summary-ngo').innerText = selectedNGO.name;
+        document.getElementById('summary-method').innerText = selectedLogistics === 'pickup' ? 'Pickup' : 'Drop-off';
+        const fee = selectedLogistics === 'pickup' ? Math.floor(49 + (selectedNGO.dist * 10)) : 0;
+        document.getElementById('summary-fee').innerText = "₹" + Math.min(fee, 250);
+    }
+
+    async function finalizeDonation() {
+        const refId = 'IB-ITEM-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+        const date = new Date().toLocaleDateString('en-GB');
+
+        // Save to DB via API
+        try {
+            await fetch('/api/donate/individual', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    amount: 0,
+                    ngo_name: selectedNGO.name,
+                    type: selectedType,
+                    city: selectedNGO.area
+                })
+            });
+        } catch (err) {
+            console.error(err);
+        }
+
+        document.getElementById('item-cert-ref').textContent = refId;
+        document.getElementById('item-cert-ngo').textContent = selectedNGO.name;
+        document.getElementById('item-cert-date').textContent = date;
+
+        goToStep('4-item-success');
+    }
+
+    // Add event listener for CSR amount input
+    document.addEventListener('DOMContentLoaded', function () {
+        const csrAmountInput = document.getElementById('csr-amount');
+        if (csrAmountInput) {
+            csrAmountInput.addEventListener('input', calculateCSRObligation);
+        }
+
+        // Initialize the CSR NGO dropdown
+        if (document.getElementById('csr-ngo')) {
+            updateCSRNGO();
+        }
+    });
+</script>
+
+<style>
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .type-card:hover,
+    .usertype-card:hover,
+    .logistics-card:hover {
+        border-color: #059669 !important;
+        transform: scale(1.02);
+    }
+
+    .ngo-choice-card:hover {
+        transform: translateX(5px);
+    }
+</style>
+{% endblock %}

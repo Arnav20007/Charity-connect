@@ -1,0 +1,279 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;700&display=swap');
+
+    .cert-container {
+        max-width: 800px;
+        margin: 3rem auto;
+        background: #fff;
+        position: relative;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        display: flex;
+        /* For alignment */
+        flex-direction: column;
+    }
+
+    /* Print specific styles */
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .cert-container,
+        .cert-container * {
+            visibility: visible;
+        }
+
+        .cert-container {
+            position: absolute;
+            left: 0;
+            top: 0;
+            margin: 0;
+            box-shadow: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+
+        nav,
+        footer {
+            display: none;
+        }
+    }
+
+    .cert-border {
+        border: 2px solid #1e293b;
+        margin: 10px;
+        padding: 40px;
+        height: 100%;
+        position: relative;
+        background-image:
+            radial-gradient(#e2e8f0 1px, transparent 1px),
+            radial-gradient(#e2e8f0 1px, transparent 1px);
+        background-size: 20px 20px;
+        background-position: 0 0, 10px 10px;
+    }
+
+    .cert-corner {
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        border: 4px double #b45309;
+        /* Gold/Bronze */
+    }
+
+    .top-left {
+        top: 20px;
+        left: 20px;
+        border-right: none;
+        border-bottom: none;
+    }
+
+    .top-right {
+        top: 20px;
+        right: 20px;
+        border-left: none;
+        border-bottom: none;
+    }
+
+    .bottom-left {
+        bottom: 20px;
+        left: 20px;
+        border-right: none;
+        border-top: none;
+    }
+
+    .bottom-right {
+        bottom: 20px;
+        right: 20px;
+        border-left: none;
+        border-top: none;
+    }
+
+    .cert-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .cert-title {
+        font-family: 'Cinzel', serif;
+        font-size: 3rem;
+        color: #1e293b;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 4px;
+        border-bottom: 3px double #b45309;
+        display: inline-block;
+        padding-bottom: 0.5rem;
+    }
+
+    .cert-subtitle {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        font-size: 1.25rem;
+        color: #64748b;
+    }
+
+    .cert-body {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.15rem;
+        color: #334155;
+        line-height: 1.8;
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .cert-highlight {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 1.4rem;
+        border-bottom: 1px dashed #94a3b8;
+        padding: 0 10px;
+    }
+
+    .cert-details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin: 2rem 0;
+        text-align: left;
+        border: 1px solid #e2e8f0;
+        padding: 1.5rem;
+        background: #f8fafc;
+    }
+
+    .detail-item strong {
+        display: block;
+        font-family: 'Cinzel', serif;
+        font-size: 0.8rem;
+        color: #64748b;
+        margin-bottom: 0.25rem;
+    }
+
+    .detail-item span {
+        font-weight: 600;
+        color: #0f172a;
+        font-size: 1.1rem;
+    }
+
+    .cert-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: 4rem;
+    }
+
+    .signature-box {
+        text-align: center;
+    }
+
+    .signature-line {
+        width: 200px;
+        border-bottom: 2px solid #334155;
+        margin-bottom: 0.5rem;
+    }
+
+    .signature-text {
+        font-family: 'Cinzel', serif;
+        font-size: 0.8rem;
+        color: #64748b;
+    }
+
+    .gold-seal {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #f59e0b, #b45309);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-family: 'Cinzel', serif;
+        font-weight: 700;
+        font-size: 1rem;
+        text-align: center;
+        box-shadow: 0 10px 20px rgba(180, 83, 9, 0.4);
+        border: 4px solid #fff;
+        outline: 4px solid #b45309;
+        margin: 0 auto;
+    }
+</style>
+
+<div class="container no-print" style="margin-top: 2rem; text-align: center;">
+    <button onclick="window.print()" class="btn btn-primary"
+        style="background: #1e293b; color: white; padding: 0.75rem 2rem; font-family: 'Cinzel', serif; display: inline-flex; align-items: center; gap: 0.5rem;">
+        <i class="fas fa-print"></i> Print Official Certificate
+    </button>
+    <a href="{{ url_for('individual_dashboard') }}" class="btn" style="margin-left: 1rem; color: #64748b;">Back to
+        Dashboard</a>
+</div>
+
+<div class="cert-container">
+    <div class="cert-border">
+        <div class="cert-corner top-left"></div>
+        <div class="cert-corner top-right"></div>
+        <div class="cert-corner bottom-left"></div>
+        <div class="cert-corner bottom-right"></div>
+
+        <div class="cert-header">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🏛️</div>
+            <div class="cert-title">Certificate of Donation</div>
+            <div class="cert-subtitle">Issued compliant with Section 80G of the Income Tax Act, 1961</div>
+        </div>
+
+        <div class="cert-body">
+            <p>This is to certify that</p>
+            <p class="cert-highlight">{{ donation.donor_name or current_user.name }}</p>
+            <p>has generously contributed the sum of</p>
+            <p class="cert-highlight">₹{{ "{:,}".format(donation.amount) }}</p>
+            <p>towards the noble cause of <strong>{{ donation.project_category or 'Social Welfare' }}</strong> operated
+                by</p>
+            <p class="cert-highlight">{{ donation.ngo_name or 'Resonant Perseverance Partners' }}</p>
+        </div>
+
+        <div class="cert-details-grid">
+            <div class="detail-item">
+                <strong>Transaction Ref</strong>
+                <span>{{ donation.transaction_id or 'TXN-PENDING' }}</span>
+            </div>
+            <div class="detail-item">
+                <strong>Date of Contribution</strong>
+                <span>{{ donation.date }}</span>
+            </div>
+            <div class="detail-item">
+                <strong>80G Registration No.</strong>
+                <span>AAICT1234F</span>
+            </div>
+            <div class="detail-item">
+                <strong>PAN of Healthy Agency</strong>
+                <span>AAACT0000A</span>
+            </div>
+        </div>
+
+        <div class="cert-footer">
+            <div class="signature-box">
+                <div class="gold-seal">
+                    80G<br>VERIFIED<br>2024
+                </div>
+            </div>
+            <div class="signature-box">
+                <div
+                    style="font-family: 'Playfair Display', serif; font-size: 2rem; color: #1e293b; margin-bottom: -10px;">
+                    Authorized</div>
+                <div class="signature-line"></div>
+                <div class="signature-text">Authorized Signatory</div>
+                <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 5px;">Resonant Perseverance Platform</div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 3rem; font-size: 0.7rem; color: #94a3b8; font-family: monospace;">
+            This is a computer generated document. Verifiable at resonant-perseverance.app/verify/{{ donation.id }}
+        </div>
+    </div>
+</div>
+{% endblock %}

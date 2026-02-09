@@ -1,0 +1,623 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-container">
+        <!-- Auth Form Side (New Compact Design) -->
+        <div class="auth-card">
+            {% if mode == 'login' %}
+            <div class="auth-header">
+                <h2>Welcome Back</h2>
+                <p>Sign in to your Charity Connect account</p>
+            </div>
+
+            <form method="POST" class="auth-form">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" name="email" class="form-control with-icon" placeholder="name@company.com"
+                            required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <label style="margin-bottom: 0;">Password</label>
+                        <a href="#" style="font-size: 0.75rem; color: #3b82f6; text-decoration: none;">Forgot
+                            password?</a>
+                    </div>
+                    <div class="input-icon-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" name="password" id="loginPassword" class="form-control with-icon"
+                            placeholder="Enter password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('loginPassword')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+            </div>
+
+            {% else %}
+            <!-- Compact Signup Form -->
+            <div class="auth-header" style="margin-bottom: 1.5rem;">
+                <h2>Create Account</h2>
+                <p>Join the movement for social impact</p>
+            </div>
+
+            <form method="POST" class="auth-form" id="signupForm">
+                <!-- Compact Role Tabs -->
+                <div class="compact-role-tabs">
+                    <label class="compact-tab active" onclick="switchRole('company')">
+                        <input type="radio" name="role" value="company" checked>
+                        <span>🏢 Company</span>
+                    </label>
+                    <label class="compact-tab" onclick="switchRole('ngo')">
+                        <input type="radio" name="role" value="ngo">
+                        <span>💚 NGO</span>
+                    </label>
+                    <label class="compact-tab" onclick="switchRole('individual')">
+                        <input type="radio" name="role" value="individual">
+                        <span>👤 Individual</span>
+                    </label>
+                </div>
+
+                <div class="scrollable-form-content">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" class="form-control" placeholder="name@work.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-icon-wrapper">
+                            <input type="password" name="password" id="signupPassword" class="form-control"
+                                placeholder="8+ characters" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('signupPassword')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Role Fields -->
+                    <div id="companyFields" class="role-specific-fields">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>CIN Number</label>
+                                <input type="text" name="cin" class="form-control" placeholder="Corporate ID">
+                            </div>
+                            <div class="form-group">
+                                <label>Budget (₹)</label>
+                                <input type="number" name="obligation" class="form-control" placeholder="Annual CSR">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="ngoFields" class="role-specific-fields" style="display: none;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Org Type</label>
+                                <select name="reg_type" class="form-control">
+                                    <option value="">Select</option>
+                                    <option value="Trust">Trust</option>
+                                    <option value="Society">Society</option>
+                                    <option value="Section 8">Section 8</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Reg. No</label>
+                                <input type="text" name="reg_num" class="form-control" placeholder="Official Reg No">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="individualFields" class="role-specific-fields" style="display: none;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Motivation</label>
+                                <select name="motivation" class="form-control">
+                                    <option value="">Select</option>
+                                    <option value="community">Community</option>
+                                    <option value="tax">Tax Saving</option>
+                                    <option value="religious">Spiritual</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Capacity</label>
+                                <select name="donation_capacity" class="form-control">
+                                    <option value="1000-5000">₹1k - 5k</option>
+                                    <option value="5000-10000">₹5k - 10k</option>
+                                    <option value="10000+">₹10k+</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-check">
+                        <input type="checkbox" id="aiOpt" name="ai_opt_in" checked>
+                        <label for="aiOpt">Enable AI Personalization</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1rem;">Create
+                    Account</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Original AI-Powered Side Panel (Restored) -->
+        <div class="auth-side">
+            <div class="auth-side-content">
+                <div class="ai-badge">
+                    <span class="ai-sparkle">✨</span>
+                    AI-Powered Platform
+                </div>
+
+                <h3>Smart Impact, Powered by AI</h3>
+                <p>Join India's first AI-driven CSR platform connecting companies, NGOs, and individuals for maximum
+                    social impact.</p>
+
+                <div class="auth-features">
+                    <div class="auth-feature">
+                        <span class="auth-feature-icon">🤖</span>
+                        <div>
+                            <span class="feature-title">AI Matchmaking</span>
+                            <span class="feature-desc">Intelligent NGO-Company matching</span>
+                        </div>
+                    </div>
+                    <div class="auth-feature">
+                        <span class="auth-feature-icon">📊</span>
+                        <div>
+                            <span class="feature-title">Predictive Analytics</span>
+                            <span class="feature-desc">Forecast impact before donating</span>
+                        </div>
+                    </div>
+                    <div class="auth-feature">
+                        <span class="auth-feature-icon">🔍</span>
+                        <div>
+                            <span class="feature-title">Smart Verification</span>
+                            <span class="feature-desc">AI-powered NGO authenticity checks</span>
+                        </div>
+                    </div>
+                    <div class="auth-feature">
+                        <span class="auth-feature-icon">💎</span>
+                        <div>
+                            <span class="feature-title">Zero Platform Fees</span>
+                            <span class="feature-desc">100% donation to cause</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Stats -->
+                <div class="live-stats">
+                    <div class="stat">
+                        <span class="stat-number">500+</span>
+                        <span class="stat-label">Verified NGOs</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">₹25Cr+</span>
+                        <span class="stat-label">Funds Deployed</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">85%</span>
+                        <span class="stat-label">AI Match Accuracy</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        const icon = event.currentTarget.querySelector('i');
+
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = "password";
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    function switchRole(role) {
+        // Update Tabs
+        document.querySelectorAll('.compact-tab').forEach(tab => tab.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        // Show/Hide Fields
+        document.querySelectorAll('.role-specific-fields').forEach(div => div.style.display = 'none');
+        document.getElementById(role + 'Fields').style.display = 'block';
+    }
+</script>
+
+<style>
+    .auth-page {
+        min-height: calc(100vh - 72px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        background: #f1f5f9;
+        /* background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%); Original lighter gradient */
+    }
+
+    .auth-container {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        max-width: 1000px;
+        width: 100%;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        min-height: 600px;
+        /* Slight increase to accommodate sidebar */
+    }
+
+    .auth-card {
+        padding: 2.5rem 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .auth-header h2 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0;
+        margin-bottom: 0.25rem;
+    }
+
+    .auth-header p {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 0.4rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        background: #f8fafc;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    /* Input Icons */
+    .input-icon-wrapper {
+        position: relative;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+
+    .form-control.with-icon {
+        padding-left: 2.5rem;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .password-toggle:hover {
+        color: #475569;
+    }
+
+    /* Compact Tabs */
+    .compact-role-tabs {
+        display: flex;
+        background: #f1f5f9;
+        padding: 0.25rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+    }
+
+    .compact-tab {
+        flex: 1;
+        text-align: center;
+        padding: 0.6rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #64748b;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .compact-tab input {
+        display: none;
+    }
+
+    .compact-tab:hover {
+        color: #1e293b;
+    }
+
+    .compact-tab.active {
+        background: white;
+        color: #3b82f6;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-block {
+        width: 100%;
+        padding: 0.8rem;
+        font-weight: 700;
+        border-radius: 10px;
+        font-size: 1rem;
+    }
+
+    .btn-primary {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        transition: background 0.2s;
+        cursor: pointer;
+    }
+
+    .btn-primary:hover {
+        background: #2563eb;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        font-size: 0.9rem;
+        color: #64748b;
+    }
+
+    .auth-footer a {
+        color: #3b82f6;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        font-size: 0.9rem;
+        color: #475569;
+    }
+
+    /* Side Visuals (Restored Styles) */
+    .auth-side {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-side::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        right: -50%;
+        bottom: -50%;
+        background: radial-gradient(circle at center, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+        animation: pulse 20s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            transform: scale(1);
+            opacity: 0.5;
+        }
+
+        50% {
+            transform: scale(1.05);
+            opacity: 0.8;
+        }
+    }
+
+    .auth-side-content {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+    }
+
+    .ai-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .ai-sparkle {
+        animation: sparkle 2s infinite;
+    }
+
+    @keyframes sparkle {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    .auth-side-content h3 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        line-height: 1.3;
+    }
+
+    .auth-side-content p {
+        opacity: 0.8;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+        font-size: 0.95rem;
+    }
+
+    .auth-features {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .auth-feature {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .auth-feature-icon {
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .feature-title {
+        display: block;
+        font-weight: 500;
+        font-size: 0.95rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .feature-desc {
+        display: block;
+        font-size: 0.85rem;
+        opacity: 0.7;
+    }
+
+    /* Live Stats */
+    .live-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stat {
+        text-align: center;
+    }
+
+    .stat-number {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        display: block;
+        font-size: 0.75rem;
+        opacity: 0.7;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 900px) {
+        .auth-container {
+            grid-template-columns: 1fr;
+            max-width: 500px;
+        }
+
+        .auth-side {
+            display: none;
+        }
+
+        .auth-card {
+            padding: 2rem;
+        }
+
+        .role-tabs {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .auth-page {
+            padding: 1rem;
+        }
+
+        .auth-card {
+            padding: 1.5rem;
+        }
+
+        .live-stats {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+    }
+</style>
+{% endblock %}
